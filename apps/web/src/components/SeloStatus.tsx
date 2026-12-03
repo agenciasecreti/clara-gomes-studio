@@ -10,10 +10,10 @@ const ROTULOS: Record<StatusAgendamento, string> = {
 
 const ESTILOS: Record<StatusAgendamento, string> = {
   PENDENTE: 'bg-amber-100 text-amber-800',
-  CONFIRMADO: 'bg-blue-100 text-blue-800',
+  CONFIRMADO: 'bg-marca-100 text-marca-800',
   CONCLUIDO: 'bg-green-100 text-green-800',
-  CANCELADO: 'bg-slate-200 text-slate-600',
-  NAO_COMPARECEU: 'bg-red-100 text-red-700',
+  CANCELADO: 'bg-stone-200 text-stone-700',
+  NAO_COMPARECEU: 'bg-red-100 text-red-800',
 };
 
 export function SeloStatus({ status }: { status: StatusAgendamento }) {

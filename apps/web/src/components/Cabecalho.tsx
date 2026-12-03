@@ -1,3 +1,5 @@
+import logo from '../assets/logo-clara-gomes.png';
+
 interface Props {
   titulo: string;
   subtitulo?: string;
@@ -5,14 +7,20 @@ interface Props {
   comoH1?: boolean;
 }
 
-/** Faixa azul-marinho com título branco centralizado (identidade do protótipo). */
+/**
+ * Faixa grafite com a logo do studio e o título em creme (design system — docs/10).
+ * A logo é decorativa (alt=""): o nome já está no título ao lado.
+ */
 export function Cabecalho({ titulo, subtitulo, comoH1 = false }: Props) {
   const Titulo = comoH1 ? 'h1' : 'p';
   return (
-    <header className="bg-blue-900 text-white shadow-sm">
-      <div className="mx-auto max-w-md px-4 py-4 text-center">
-        <Titulo className="text-lg font-semibold leading-tight">{titulo}</Titulo>
-        {subtitulo && <p className="mt-0.5 text-sm text-blue-100">{subtitulo}</p>}
+    <header className="bg-grafite text-creme shadow-sm">
+      <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-3">
+        <img src={logo} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full" />
+        <div className="min-w-0">
+          <Titulo className="font-titulo text-xl font-semibold leading-tight tracking-wide">{titulo}</Titulo>
+          {subtitulo && <p className="mt-0.5 text-sm text-stone-300">{subtitulo}</p>}
+        </div>
       </div>
     </header>
   );
