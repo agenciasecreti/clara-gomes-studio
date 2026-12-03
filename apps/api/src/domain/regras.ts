@@ -157,12 +157,19 @@ export function podeMudarStatus(de: StatusAgendamento, para: StatusAgendamento):
 
 // ---------------------------------------------------------------- Cliente (L16, L19)
 
-/** Aceita DDD + número (10/11 dígitos) ou já com DDI 55. Retorna só dígitos com 55, ou null. */
+// Celular: DDD + 9 + 8 dígitos. Fixo (WhatsApp Business): DDD + [2-8] + 7 dígitos. DDD sem zero.
+const RE_CELULAR = /^[1-9]{2}9\d{8}$/;
+const RE_FIXO = /^[1-9]{2}[2-8]\d{7}$/;
+
+/**
+ * Aceita DDD + número ou já com DDI 55. Retorna só dígitos com 55, ou null.
+ * Valida o formato brasileiro: um número estrangeiro (ex.: +1 202 555 0100) não pode
+ * ser confundido com DDD 12 — o lembrete iria para outra pessoa (defeito DEF-02).
+ */
 export function normalizarWhatsapp(entrada: string): string | null {
-  const digitos = entrada.replace(/\D/g, '');
-  if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
-  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) return digitos;
-  return null;
+  let digitos = entrada.replace(/\D/g, '');
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) digitos = digitos.slice(2);
+  return RE_CELULAR.test(digitos) || RE_FIXO.test(digitos) ? `55${digitos}` : null;
 }
 
 /** Mascara o número para logs (LGPD): 5583999990000 → 5583*****0000 */

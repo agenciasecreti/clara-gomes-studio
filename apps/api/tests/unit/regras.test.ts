@@ -153,7 +153,12 @@ describe('WhatsApp do cliente (LGPD)', () => {
   });
   it('recusa números incompletos ou estrangeiros', () => {
     expect(normalizarWhatsapp('99999-0000')).toBeNull();
-    expect(normalizarWhatsapp('+1 202 555 0100')).toBeNull();
+    expect(normalizarWhatsapp('+1 202 555 0100')).toBeNull(); // DEF-02
+    expect(normalizarWhatsapp('(01) 99999-0000')).toBeNull(); // DDD com zero
+    expect(normalizarWhatsapp('(83) 0999-0000')).toBeNull();
+  });
+  it('aceita DDD 55 (RS) sem confundir com o DDI', () => {
+    expect(normalizarWhatsapp('(55) 99999-0000')).toBe('5555999990000');
   });
   it('mascara o número para logs', () => {
     expect(mascararWhatsapp('5583999990000')).toBe('5583*****0000');
