@@ -67,11 +67,14 @@ export function Login() {
           </button>
         </form>
 
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-500">
-          <p className="font-semibold text-slate-600">Ambiente de demonstração (dados fictícios)</p>
-          <p className="mt-1">Administradora: admin@exemplo.com / admin123</p>
-          <p>Profissional (Ana): ana@exemplo.com / prof123</p>
-        </div>
+        {/* DEF-03: credenciais de demonstração só aparecem se o ambiente pedir explicitamente. */}
+        {import.meta.env.VITE_MOSTRAR_ACESSO_DEMO === 'true' && (
+          <div className="mt-6 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-500">
+            <p className="font-semibold text-slate-600">Ambiente de demonstração (dados fictícios)</p>
+            <p className="mt-1">Administradora: admin@exemplo.com / admin123</p>
+            <p>Profissional (Ana): ana@exemplo.com / prof123</p>
+          </div>
+        )}
 
         <p className="mt-6 text-center text-sm">
           <Link to="/" className="inline-block min-h-[44px] px-2 py-3 text-blue-800 underline">
