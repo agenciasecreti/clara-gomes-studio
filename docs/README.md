@@ -23,7 +23,7 @@ Sistema web **Mobile First** de agendamento para o Clara Gomes Studio: autoagend
 |---|---|---|---|
 | **1** | Concepção: Visão, Requisitos, Histórias, Backlog, Plano de IA | ✅ Entregue | [PDFs](<entregas/Entrega 1/>) · [01](01-visao-e-contexto.md) · [02](02-requisitos.md) |
 | **2** | Projeto: Arquitetura, UML, Modelo de Dados, Estrutura Técnica, Protótipos | ✅ Entregue | [PDFs](<entregas/Entrega 2/>) · [03](03-arquitetura-e-stack.md) · [04](04-modelagem-e-dados.md) · [05](05-prototipos-interface.md) |
-| **3** | Implementação assistida por IA, versionamento e testes | ⏳ A fazer | [Enunciado](<entregas/Entrega 3/enunciado-entrega-3.md>) · [Plano](07-plano-entrega-3.md) |
+| **3** | Implementação assistida por IA, versionamento e testes | ✅ Entregue em 03/12/2026 (ver ressalvas no [plano](07-plano-entrega-3.md#1-checklist-de-entrega)) | [Enunciado](<entregas/Entrega 3/enunciado-entrega-3.md>) · [Plano](07-plano-entrega-3.md) |
 | **4** | Implantação, documentação e apresentação final | ⏳ A fazer | [Enunciado](<entregas/Entrega 4/enunciado-entrega-4.md>) · [Plano](08-plano-entrega-4.md) |
 
 ## Índice
@@ -47,11 +47,11 @@ Nomes de arquivo como pedidos nos enunciados (o da Entrega 4 é escrito `Readme.
 
 | Artefato | Entrega | Formato | Caminho no repositório | Situação |
 |---|---|---|---|---|
-| Código-fonte (front + API) | 3 | Código | `apps/web`, `apps/api` | ⏳ |
-| Histórico de desenvolvimento | 3 | Commits diários, branches, PRs, issues | GitHub | ⏳ |
-| Plano e Casos de Teste | 3 | Markdown | `TestCasePlan.md` | ⏳ |
-| Evidências de testes | 3 | Execuções, CI, issues de defeitos | `TestCasePlan.md` + GitHub | ⏳ |
-| Registro de Utilização da IA | 3 | PDF | `Registro_de_Utilização_da_IA.pdf` (fonte em `docs/ia/`) | ⏳ |
+| Código-fonte (front + API) | 3 | Código | `apps/web`, `apps/api` | ✅ |
+| Histórico de desenvolvimento | 3 | Commits diários, branches, PRs, issues | GitHub | ⚠️ Branches e merges; commits concentrados em 03/12, sem PRs/issues e sem commits do 2º integrante |
+| Plano e Casos de Teste | 3 | Markdown | `TestCasePlan.md` | ✅ |
+| Evidências de testes | 3 | Execuções, CI, issues de defeitos | `TestCasePlan.md` + GitHub | ✅ (defeitos registrados no `TestCasePlan.md`, não em issues) |
+| Registro de Utilização da IA | 3 | PDF | `Registro_de_Utilização_da_IA.pdf` (fonte em `docs/ia/`) | ✅ (revisão da equipe pendente) |
 | Aplicação implantada | 4 | URL pública | — | ⏳ |
 | Documentação técnica | 4 | Markdown | `README.md` (raiz) | ⏳ |
 | Manual do Usuário | 4 | PDF | `Manual_do_Usuário.pdf` (fonte em `docs/manual/`) | ⏳ |

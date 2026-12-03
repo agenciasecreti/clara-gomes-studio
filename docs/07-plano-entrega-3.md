@@ -8,20 +8,20 @@
 
 | # | Item exigido | Onde fica no repositório | Pronto? |
 |---|---|---|---|
-| 1 | Código no GitHub | `apps/web` e `apps/api` (ver [L17](06-lacunas-e-decisoes.md#l17--dois-repositórios--entrega-com-uma-url)) | [ ] |
-| 2 | Histórico de commits comprovando a evolução — **commits diários** | Histórico do Git, branches e pull requests | [ ] |
-| 3 | Plano e Casos de Testes em **`TestCasePlan.md`** | Raiz do repositório | [ ] |
-| 4 | **`Registro_de_Utilização_da_IA.pdf`** | Raiz do repositório (fonte em `docs/ia/`) | [ ] |
+| 1 | Código no GitHub | `apps/web` e `apps/api` (ver [L17](06-lacunas-e-decisoes.md#l17--dois-repositórios--entrega-com-uma-url)) | ✅ |
+| 2 | Histórico de commits comprovando a evolução — **commits diários** | Histórico do Git, branches e pull requests | ⚠️ branches e merges, mas commits concentrados em 03/12 |
+| 3 | Plano e Casos de Testes em **`TestCasePlan.md`** | Raiz do repositório | ✅ |
+| 4 | **`Registro_de_Utilização_da_IA.pdf`** | Raiz do repositório (fonte em `docs/ia/`) | ✅ (revisão da equipe pendente) |
 
 ### Artefatos obrigatórios × evidência
 
 | Artefato (enunciado) | Evidência no repositório | Pronto? |
 |---|---|---|
-| Código-Fonte do Projeto | Monorepo com front, API, schema Prisma e migrations | [ ] |
-| Histórico de Desenvolvimento | Commits diários dos **dois integrantes**, branches por funcionalidade, PRs revisados, issues | [ ] |
-| Plano e Casos de Teste | `TestCasePlan.md` | [ ] |
-| Evidências de Testes | Seção de execução no `TestCasePlan.md` + saída dos testes/CI + issues de defeitos com PR de correção | [ ] |
-| Registro de Utilização da IA | `Registro_de_Utilização_da_IA.pdf` | [ ] |
+| Código-Fonte do Projeto | Monorepo com front, API, schema Prisma e migrations | ✅ |
+| Histórico de Desenvolvimento | Commits diários dos **dois integrantes**, branches por funcionalidade, PRs revisados, issues | ⚠️ sem commits do 2º integrante, sem PRs e sem issues |
+| Plano e Casos de Teste | `TestCasePlan.md` | ✅ |
+| Evidências de Testes | Seção de execução no `TestCasePlan.md` + saída dos testes/CI + issues de defeitos com PR de correção | ✅ (defeitos e correções no `TestCasePlan.md` §7 e nos commits) |
+| Registro de Utilização da IA | `Registro_de_Utilização_da_IA.pdf` | ✅ |
 
 ## 2. Escopo funcional da Entrega 3
 

@@ -14,9 +14,13 @@
     "test:api": "npm run test -w apps/api",
     "test:web": "npm run test -w apps/web",
     "db:migrate": "npm run db:migrate -w apps/api",
-    "db:seed": "npm run db:seed -w apps/api"
+    "db:seed": "npm run db:seed -w apps/api",
+    "docs:pdf": "node scripts/gerar-pdf.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "marked": "^15.0.12"
   }
 }
