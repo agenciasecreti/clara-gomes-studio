@@ -5,7 +5,7 @@ type Tipo = 'erro' | 'sucesso' | 'info';
 const ESTILOS: Record<Tipo, string> = {
   erro: 'border-red-200 bg-red-50 text-red-800',
   sucesso: 'border-green-200 bg-green-100 text-green-800',
-  info: 'border-blue-200 bg-blue-50 text-blue-900',
+  info: 'border-marca-200 bg-marca-50 text-marca-900',
 };
 
 interface Props {

@@ -15,12 +15,12 @@ import {
 } from '../utils/formatacao';
 
 const campo =
-  'mt-1 block h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-800 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:bg-slate-100 disabled:text-slate-400';
-const rotulo = 'block text-sm font-semibold text-slate-700';
+  'mt-1 block h-12 w-full rounded-lg border border-stone-500 bg-white px-3 text-base text-stone-800 focus:border-marca-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600 disabled:bg-stone-100 disabled:text-stone-500';
+const rotulo = 'block text-sm font-semibold text-stone-700';
 const chipBase =
-  'min-h-[44px] rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600';
-const chipNormal = 'border-slate-300 bg-white text-slate-700 hover:border-blue-400';
-const chipSelecionado = 'border-blue-600 bg-blue-100 text-blue-800';
+  'min-h-[44px] rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600';
+const chipNormal = 'border-stone-400 bg-white text-stone-700 hover:border-marca-400';
+const chipSelecionado = 'border-marca-600 bg-marca-100 text-marca-800';
 
 const MSG_CONFLITO = 'Este horário acabou de ser reservado. Escolha outro.';
 
@@ -147,10 +147,10 @@ export function Agendar() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-creme-50">
       <Cabecalho titulo="Clara Gomes Studio" />
       <main className="mx-auto max-w-md px-4 pb-10 pt-5">
-        <h1 className="mb-4 text-xl font-bold text-blue-900">Agendar Horário</h1>
+        <h1 className="mb-4 font-titulo text-2xl font-semibold text-marca-800">Agendar Horário</h1>
 
         <form onSubmit={confirmar} noValidate className="space-y-5">
           {/* 1. Serviço (agrupado por categoria — US01) */}
@@ -185,7 +185,7 @@ export function Agendar() {
                 <button
                   type="button"
                   onClick={() => setTentativaServicos((n) => n + 1)}
-                  className="min-h-[44px] shrink-0 rounded-lg border border-blue-700 px-3 text-sm font-medium text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="min-h-[44px] shrink-0 rounded-lg border border-marca-700 px-3 text-sm font-medium text-marca-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600"
                 >
                   Tentar de novo
                 </button>
@@ -240,13 +240,13 @@ export function Agendar() {
             <legend className={rotulo}>Horários disponíveis</legend>
             <div className="mt-2" aria-live="polite">
               {!servicoId ? (
-                <p className="text-sm text-slate-500">Escolha um serviço para ver os horários.</p>
+                <p className="text-sm text-stone-600">Escolha um serviço para ver os horários.</p>
               ) : carregandoHorarios ? (
-                <p className="text-sm text-slate-500">Buscando horários…</p>
+                <p className="text-sm text-stone-600">Buscando horários…</p>
               ) : erroHorarios ? (
                 <p className="text-sm text-red-700">{erroHorarios}</p>
               ) : horarios.length === 0 ? (
-                <p className="text-sm text-slate-500">Sem horários disponíveis neste dia</p>
+                <p className="text-sm text-stone-600">Sem horários disponíveis neste dia</p>
               ) : (
                 <div className="grid grid-cols-4 gap-2">
                   {horarios.map((h) => (
@@ -300,7 +300,7 @@ export function Agendar() {
               placeholder="(83) 99999-0000"
               aria-describedby="ajuda-whatsapp"
             />
-            <p id="ajuda-whatsapp" className="mt-1 text-xs text-slate-500">
+            <p id="ajuda-whatsapp" className="mt-1 text-xs text-stone-600">
               DDD + número. Usamos para confirmar e lembrar seu horário.
             </p>
           </div>
@@ -312,9 +312,9 @@ export function Agendar() {
               type="checkbox"
               checked={consentimento}
               onChange={(e) => setConsentimento(e.target.checked)}
-              className="mt-0.5 h-6 w-6 shrink-0 rounded border-slate-400 text-blue-700 focus:ring-2 focus:ring-blue-600"
+              className="mt-0.5 h-6 w-6 shrink-0 rounded border-stone-500 accent-marca-600 focus:ring-2 focus:ring-marca-600"
             />
-            <label htmlFor="consentimento" className="text-sm text-slate-700">
+            <label htmlFor="consentimento" className="text-sm text-stone-700">
               Autorizo o uso do meu nome e WhatsApp para o agendamento e lembretes do Clara Gomes Studio.
             </label>
           </div>
@@ -324,14 +324,14 @@ export function Agendar() {
           <button
             type="submit"
             disabled={!formularioValido}
-            className="h-12 w-full rounded-lg bg-blue-800 text-base font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+            className="h-12 w-full rounded-lg bg-marca-600 text-base font-semibold text-white shadow-sm hover:bg-marca-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-600"
           >
             {enviando ? 'Confirmando…' : 'Confirmar Reserva'}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-xs text-slate-400">
-          <Link to="/admin/login" className="inline-block min-h-[44px] px-2 py-3 hover:text-blue-800">
+        <p className="mt-8 text-center text-xs text-stone-600">
+          <Link to="/admin/login" className="inline-block min-h-[44px] px-2 py-3 hover:text-marca-700">
             Área do estúdio
           </Link>
         </p>

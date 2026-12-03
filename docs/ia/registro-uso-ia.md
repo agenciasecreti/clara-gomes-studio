@@ -163,6 +163,33 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
 - **Ritmo de commits:** com a ajuda da IA, todos os commits de código desta entrega ficaram concentrados em um único dia (03/12/2026). O enunciado pede commits diários. Na Entrega 4, a equipe deve manter commits diários dos dois integrantes.
 - **Competência:** analisar criticamente o uso da IA.
 
+### 2.9 [03/12/2026, após a entrega da E3] Design system a partir da logo do studio
+
+- **Ferramenta:** Claude Code, com uma skill de UI/UX (base de paletas e pares tipográficos) e o ImageMagick.
+- **Objetivo:** substituir a identidade azul-marinho do protótipo da Entrega 2 por uma derivada da logo oficial do studio.
+- **Prompt:** Felipe enviou a imagem da logo e escreveu: "Essa é a logo do studio, então utilize como referência para o montar o design system".
+- **Resposta (resumo):** a IA fez as etapas abaixo e apresentou um plano. Felipe aprovou o plano antes de qualquer alteração.
+  1. Amostrou as cores da própria imagem: creme `#EEE8E5`, rosés `#E49EA0`/`#C2797C`/`#AA686A`, cinza `#5C5C5D` e grafite `#2A2D30`.
+  2. Mediu o contraste WCAG de cada par candidato.
+  3. Propôs tokens (`marca`, `grafite`, `creme` e neutros `stone`), uma fonte serifada só para títulos, o recorte circular da logo e a troca das classes em 16 arquivos.
+
+  Depois implementou o plano e verificou em 360 px as sete telas (oito capturas), com dados fictícios. Os 45 testes da interface continuaram passando. A medição dos pares finais ainda achou um hover abaixo de AA (Cancelar na Agenda, 4,41:1), corrigido para `red-700`.
+- **Análise crítica:**
+  1. A sugestão automática da skill de UI foi **descartada**. Ela ignorou a logo e recomendou azul de calendário com uma fonte script de convite de casamento.
+  2. O rosé mais escuro da logo (`#AA686A`) **reprova** como fundo de botão com texto branco (4,29:1; o mínimo AA é 4,5:1). Por isso o botão usa um tom derivado (`#9B5560`, 5,44:1), e o documento indica o que é cor da logo e o que é derivado.
+  3. A medição revelou um problema herdado da Entrega 3: valores em dinheiro em `green-600` (3,3:1).
+  4. Na revisão do próprio diff, a IA notou que a troca em lote tinha mudado também a 1ª cor dos profissionais para rosé, que se confundiria com a marca, e reverteu essa troca.
+- **Intervenção humana:**
+  - Felipe forneceu a logo e definiu que ela seria a referência.
+  - Aprovou o plano, inclusive os padrões propostos pela IA: o app inteiro, cabeçalho grafite com a logo, serifa só em títulos e logo recortada do JPG enviado.
+  - Pedir ao studio o arquivo original da logo (SVG ou PNG em alta) é uma **recomendação da IA** para a Entrega 4. Ainda não foi feita.
+- **Decisão técnica:**
+  - Registrada no [Registro de decisões](../06-lacunas-e-decisoes.md#registro-de-decisões) e documentada no [doc 10](../10-design-system.md).
+  - O contraste passou a ser verificável com `node scripts/verificar-contraste.mjs`.
+  - O [doc 05](../05-prototipos-interface.md) foi mantido intacto, como registro da Entrega 2.
+- **Limite observado:** o modo automático do Claude Code **bloqueou** a instalação do pacote da fonte (`npm i @fontsource/cormorant-garamond`), por ser uma dependência nova não pedida explicitamente. A IA não contornou o bloqueio: concluiu o restante com a serifa do sistema como reserva e relatou a pendência. A instalação só foi feita depois que Felipe pediu explicitamente ("instale a fonte e faça o commit do design system"). Em seguida, as capturas foram refeitas com a fonte real.
+- **Competências:** elaborar prompts com contexto (imagem); analisar e validar a sugestão da ferramenta; identificar problema de acessibilidade.
+
 ## 3. Erros, inconsistências e vulnerabilidades encontrados
 
 | # | Origem | Problema | Como foi detectado | Correção |
@@ -178,6 +205,8 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
 | 9 | Interface gerada pelo subagente | DEF-03: senhas de demonstração sempre visíveis no login | Teste ponta a ponta contra a API real | Exibição condicionada ao ambiente (`67628df`) |
 | 10 | Interface gerada pelo subagente | DEF-04: cor da profissional diferente entre telas | Teste ponta a ponta | Hook único de cores (`5efafcf`) |
 | 11 | Contrato da API | Permissão de leitura de profissionais divergente da API | Integração | Contrato corrigido |
+| 12 | Interface da E3 | Valores em dinheiro em `green-600` (3,3:1), abaixo do contraste AA | Medição de contraste no design system | `green-700` (5,02:1) |
+| 13 | Retematização gerada pela IA | A troca em lote mudou a 1ª cor dos profissionais para rosé, que se confunde com a marca | Revisão do diff pela própria IA | Cor restaurada; regra documentada em `utils/cores.ts` |
 
 ## 4. Decisões técnicas adotadas
 
@@ -187,7 +216,8 @@ As decisões estão no [Registro de decisões](../06-lacunas-e-decisoes.md#regis
   - monorepo público (L17);
   - TypeScript (L18);
   - modelo de dados revisado (L01–L05, L07, L08, L10);
-  - interface de mensagens com provedor simulado e adaptador da Meta (L12).
+  - interface de mensagens com provedor simulado e adaptador da Meta (L12);
+  - design system derivado da logo do studio, no lugar da identidade do protótipo (após a E3).
 - **Adotadas por padrão, a confirmar pela equipe:**
   - balanço por agregação (L06);
   - fila de mensagens (L09);

@@ -145,7 +145,7 @@ export function Servicos() {
 
         {form ? (
           <form onSubmit={salvar} noValidate className="space-y-3 rounded-lg bg-white p-4 shadow-sm" aria-labelledby="titulo-form-servico">
-            <h2 id="titulo-form-servico" className="text-lg font-bold text-blue-900">
+            <h2 id="titulo-form-servico" className="text-lg font-bold text-marca-800">
               {form.id ? 'Editar serviço' : 'Novo serviço'}
             </h2>
             <div>
@@ -203,12 +203,12 @@ export function Servicos() {
                 />
               </div>
             </div>
-            <label className="flex min-h-[44px] items-center gap-3 text-sm text-slate-700">
+            <label className="flex min-h-[44px] items-center gap-3 text-sm text-stone-700">
               <input type="checkbox" className="h-5 w-5" checked={form.ativo} onChange={(e) => atualizar({ ativo: e.target.checked })} />
               Ativo (aparece no agendamento online)
             </label>
             {form.id && (
-              <p className="text-xs text-slate-500">O novo preço vale para novos agendamentos; os já marcados mantêm o valor original.</p>
+              <p className="text-xs text-stone-600">O novo preço vale para novos agendamentos; os já marcados mantêm o valor original.</p>
             )}
             <Aviso tipo="erro">{erroForm}</Aviso>
             <div className="grid grid-cols-2 gap-3">
@@ -229,35 +229,35 @@ export function Servicos() {
         {carregando && servicos.length === 0 ? (
           <Carregando texto="Carregando serviços…" />
         ) : ordenados.length === 0 ? (
-          <p className="text-center text-sm text-slate-500">Nenhum serviço cadastrado.</p>
+          <p className="text-center text-sm text-stone-600">Nenhum serviço cadastrado.</p>
         ) : (
           <ul className="space-y-3" aria-label="Serviços cadastrados">
             {ordenados.map((s) => (
-              <li key={s.id} className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${s.ativo ? 'border-l-blue-500' : 'border-l-slate-300 opacity-70'}`}>
+              <li key={s.id} className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${s.ativo ? 'border-l-marca-400' : 'border-l-stone-300 opacity-70'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-800">{s.nome}</p>
-                    <p className="text-sm text-slate-600">
+                    <p className="font-semibold text-stone-800">{s.nome}</p>
+                    <p className="text-sm text-stone-600">
                       {s.categoria} • {formatarMoeda(s.valor)} • {s.duracaoMinutos} min
                     </p>
                   </div>
-                  {!s.ativo && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">Inativo</span>}
+                  {!s.ativo && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-600">Inativo</span>}
                 </div>
                 {inativando === s.id ? (
-                  <div className="mt-2 rounded-lg bg-slate-50 p-2">
-                    <p className="text-sm text-slate-700">Inativar "{s.nome}"? Ele deixa de aparecer para os clientes.</p>
+                  <div className="mt-2 rounded-lg bg-creme-50 p-2">
+                    <p className="text-sm text-stone-700">Inativar "{s.nome}"? Ele deixa de aparecer para os clientes.</p>
                     <div className="mt-2 flex gap-2">
                       <button type="button" className={`${classeBotaoPequeno} flex-1 border-red-500 bg-red-600 text-white`} onClick={() => inativar(s)}>
                         Sim, inativar
                       </button>
-                      <button type="button" className={`${classeBotaoPequeno} flex-1 border-slate-300 text-slate-600`} onClick={() => setInativando(null)}>
+                      <button type="button" className={`${classeBotaoPequeno} flex-1 border-stone-400 text-stone-700`} onClick={() => setInativando(null)}>
                         Voltar
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div className="mt-2 flex gap-2">
-                    <button type="button" className={`${classeBotaoPequeno} flex-1 border-blue-700 text-blue-800`} onClick={() => abrir(s)}>
+                    <button type="button" className={`${classeBotaoPequeno} flex-1 border-marca-700 text-marca-700`} onClick={() => abrir(s)}>
                       Editar
                     </button>
                     {s.ativo && (

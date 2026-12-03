@@ -44,30 +44,38 @@ Esta stack prevalece sobre as preferências gerais da SecreTI (Next.js/PostgreSQ
 | **RF04 / RNF04** | O sistema bloqueia horários ocupados para evitar marcações duplas, com verificação em tempo real mesmo com acessos simultâneos. |
 | **Modelo de dados** | Valores monetários em `DECIMAL(10,2)`, portanto `Decimal` no Prisma e nunca `Float`. `valor_final` congela o preço no momento do agendamento, e `comissao_prof` guarda 40% desse valor. |
 
-## Propostas pendentes: não aplicar sem decisão registrada
+## Estado das decisões (fonte: Registro de decisões do docs/06)
 
-Estas propostas estão no [`docs/06`](docs/06-lacunas-e-decisoes.md) e **ainda não foram decididas** pela equipe. Confira o Registro de decisões antes de usá-las.
+O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) é a fonte da verdade. Confira-o antes de mudar qualquer ponto abaixo.
 
-| Lacuna | Proposta |
+**Aprovadas por Felipe (2026-12-03), já implementadas:**
+
+| Lacuna | Decisão |
 |---|---|
-| L17 | Monorepo `apps/web` + `apps/api`. A Entrega 3 pede uma URL de repositório, e a Entrega 2 previa dois. |
-| L18 | Adotar TypeScript. |
-| L24, L25 | Dependências complementares: Vite, JWT, bcrypt, zod, node-cron e testes com Vitest e Supertest. Também remover o `mysql2`. |
-| L01 | Usuários com papéis ADMIN e PROFISSIONAL, com JWT. |
-| L02 a L05, L10 | Modelo revisado: vínculo profissional–serviço, horários, bloqueios e feriados, novos status, `inicio`/`fim` congelados. |
-| L06 | Percentual de comissão congelado no agendamento; balanço calculado por agregação. |
+| L17 | Monorepo `apps/web` + `apps/api` (npm workspaces), repositório público `agenciasecreti/clara-gomes-studio`. |
+| L18 | TypeScript no front e na API. |
+| L01–L05, L07, L08, L10 | Modelo revisado: usuários ADMIN/PROFISSIONAL com JWT, vínculo profissional–serviço, horários, bloqueios e feriados, novos status, `inicio`/`fim` congelados, categoria do serviço. |
+| L12 | Interface `ProvedorMensagens`: `ConsoleProvider` em desenvolvimento e testes; adaptador da WhatsApp Cloud API (Meta) pronto. |
+| Identidade visual | Design system derivado da logo ([`docs/10`](docs/10-design-system.md)), no lugar da identidade do protótipo da Entrega 2. |
+
+**Adotadas por padrão na Entrega 3, ainda a confirmar pela equipe** (não reverter sem decisão; não ampliar sem registrar):
+
+| Lacuna | Proposta adotada |
+|---|---|
+| L06 | Balanço calculado por agregação. |
+| L09 | Tabela `notificacoes` como fila de reenvio. |
 | L11 | Lock por profissional (`SELECT ... FOR UPDATE`) mais verificação de intervalo. |
-| L12 | Interface `ProvedorMensagens`, com uma implementação real e outra que só registra no console. |
-| L14 | Na RN04, considerar apenas quem presta o serviço; desempate por ordem fixa. |
-| L15 | Grade de 30 minutos, serviço terminando até 19:00, datas gravadas em UTC. |
-| L19, L22 | Consentimento LGPD e limite de requisições na rota pública. |
+| L13–L16 | Valor líquido = `valor_final`; RN04 só entre quem presta o serviço, desempate por `ordem`; grade de 30 min terminando até 19:00, fuso fixo UTC−3; campo Nome. |
+| L19, L22 | Consentimento LGPD e limite de requisições na rota pública e no login. |
+| L20, L21, L27 | Telas não prototipadas no padrão visual vigente; relatórios básicos (RF07); PDFs gerados do Markdown por `scripts/gerar-pdf.mjs`. |
+| L24, L25 | Dependências complementares (Vite, JWT, bcrypt, zod, node-cron, Vitest, Supertest); sem `mysql2`. |
 
 ## Convenções de código
 
 - **API:** Controller → Service → Repository (Express). Esse padrão foi definido na Entrega 2. A regra de negócio fica no Service; o acesso a dados, no Repository via Prisma.
 - **Web:** `src/components` (interface), `src/pages` (telas) e `src/services` (HTTP), também definidos na Entrega 2.
 - **Nomes:** domínio em português, igual ao modelo (`Agendamento`, `Servico`, `Profissional`, `Cliente`). camelCase no código; snake_case nas colunas, via `@map`.
-- **Identidade visual:** seguir a descrição em [`docs/05-prototipos-interface.md`](docs/05-prototipos-interface.md#identidade-visual-observada). Testar sempre em 360 px de largura.
+- **Identidade visual:** seguir o design system em [`docs/10-design-system.md`](docs/10-design-system.md): usar os tokens `marca`, `grafite`, `creme` e `stone` do `tailwind.config.js`, nunca hex solto nem `blue`/`slate`. Ao criar um par de cores novo, acrescentá-lo a `scripts/verificar-contraste.mjs` e rodar o script. O [`docs/05`](docs/05-prototipos-interface.md#identidade-visual-observada) registra a identidade original da Entrega 2 e não deve ser alterado. Testar sempre em 360 px de largura.
 - **WhatsApp:** testes automatizados **nunca** enviam mensagens reais.
 
 ## Testes (exigência da Entrega 3)

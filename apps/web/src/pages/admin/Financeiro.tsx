@@ -74,42 +74,42 @@ export function Financeiro() {
             <>
               {ehAdmin && (
                 <section className="rounded-lg bg-white p-5 text-center shadow-sm" aria-labelledby="titulo-caixa">
-                  <h2 id="titulo-caixa" className="text-sm font-bold uppercase tracking-wide text-slate-500">
+                  <h2 id="titulo-caixa" className="text-sm font-bold uppercase tracking-wide text-stone-600">
                     Caixa ({formatarPercentual(caixaPercentual)}%)
                   </h2>
-                  <p className="mt-1 text-4xl font-bold text-green-600">{formatarMoeda(balanco.caixaSalao)}</p>
-                  <p className="mt-2 text-xs text-slate-500">
-                    Total recebido: <span className="font-semibold text-slate-700">{formatarMoeda(balanco.totalRecebido)}</span>
-                    {' • '}Repasses: <span className="font-semibold text-slate-700">{formatarMoeda(balanco.totalRepasses)}</span>
+                  <p className="mt-1 text-4xl font-bold text-green-700">{formatarMoeda(balanco.caixaSalao)}</p>
+                  <p className="mt-2 text-xs text-stone-600">
+                    Total recebido: <span className="font-semibold text-stone-700">{formatarMoeda(balanco.totalRecebido)}</span>
+                    {' • '}Repasses: <span className="font-semibold text-stone-700">{formatarMoeda(balanco.totalRepasses)}</span>
                   </p>
                 </section>
               )}
 
               <section aria-labelledby="titulo-repasses">
-                <h2 id="titulo-repasses" className="mb-2 text-base font-bold text-blue-900">
+                <h2 id="titulo-repasses" className="mb-2 text-base font-bold text-marca-800">
                   Repasse / Comissões ({formatarPercentual(comissao)}%)
                 </h2>
                 {balanco.repasses.length === 0 ? (
-                  <p className="rounded-lg bg-white p-4 text-center text-sm text-slate-500 shadow-sm">
+                  <p className="rounded-lg bg-white p-4 text-center text-sm text-stone-600 shadow-sm">
                     Nenhum atendimento concluído neste dia.
                   </p>
                 ) : (
                   <ul className="space-y-3">
                     {balanco.repasses.map((r) => (
                       <li key={r.profissional.id} className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${corDe(r.profissional.id)}`}>
-                        <p className="font-semibold text-slate-800">
+                        <p className="font-semibold text-stone-800">
                           {r.profissional.nome}
                           {r.profissional.funcao ? ` (${r.profissional.funcao})` : ''}
                         </p>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-stone-600">
                           {r.atendimentos} {r.atendimentos === 1 ? 'atendimento' : 'atendimentos'} •{' '}
-                          <span className="font-semibold text-green-600">{formatarMoeda(r.valor)}</span>
+                          <span className="font-semibold text-green-700">{formatarMoeda(r.valor)}</span>
                         </p>
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="mt-2 text-xs text-slate-500">Considera só os atendimentos marcados como Concluído/Pago.</p>
+                <p className="mt-2 text-xs text-stone-600">Considera só os atendimentos marcados como Concluído/Pago.</p>
               </section>
             </>
           )
@@ -117,27 +117,27 @@ export function Financeiro() {
 
         {ehAdmin && resumo && (
           <section aria-labelledby="titulo-relatorios" className="space-y-4 pb-4">
-            <h2 id="titulo-relatorios" className="text-base font-bold text-blue-900">
+            <h2 id="titulo-relatorios" className="text-base font-bold text-marca-800">
               Relatórios
             </h2>
 
             <div className="flex items-center justify-between rounded-lg bg-white p-3 shadow-sm">
-              <span className="text-sm text-slate-600">Faturamento do dia</span>
-              <span className="text-lg font-bold text-green-600">{formatarMoeda(resumo.faturamentoDia)}</span>
+              <span className="text-sm text-stone-600">Faturamento do dia</span>
+              <span className="text-lg font-bold text-green-700">{formatarMoeda(resumo.faturamentoDia)}</span>
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Serviços mais vendidos (30 dias)</h3>
+              <h3 className="mb-2 text-sm font-semibold text-stone-700">Serviços mais vendidos (30 dias)</h3>
               {resumo.servicosMaisVendidos.length === 0 ? (
-                <p className="text-sm text-slate-500">Sem serviços concluídos no período.</p>
+                <p className="text-sm text-stone-600">Sem serviços concluídos no período.</p>
               ) : (
-                <ol className="divide-y divide-slate-100 rounded-lg bg-white shadow-sm">
+                <ol className="divide-y divide-stone-100 rounded-lg bg-white shadow-sm">
                   {resumo.servicosMaisVendidos.map((s, i) => (
                     <li key={s.servico.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                      <span className="text-slate-700">
+                      <span className="text-stone-700">
                         {i + 1}. {s.servico.nome}
                       </span>
-                      <span className="whitespace-nowrap text-slate-500">
+                      <span className="whitespace-nowrap text-stone-600">
                         {s.quantidade}× • {formatarMoeda(s.total)}
                       </span>
                     </li>
@@ -147,7 +147,7 @@ export function Financeiro() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Horários ociosos</h3>
+              <h3 className="mb-2 text-sm font-semibold text-stone-700">Horários ociosos</h3>
               <ListaOciosos ociosos={resumo.horariosOciosos ?? []} />
             </div>
           </section>
