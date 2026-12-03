@@ -87,7 +87,7 @@ Legenda de status: ✅ aprovado · ❌ reprovado · ⏳ não executado.
 | CT-14 | US02 | Filtrar agenda por profissional | Ana e Beatriz com atendimentos | 1. ADMIN filtra pela Ana. 2. Ana tenta ver a agenda da Beatriz. | Só atendimentos da Ana nos dois casos; profissional não vê o WhatsApp do cliente | Itens só da Ana; campo `whatsapp` ausente para a profissional | Conforme esperado | ✅ | `administracao.test.ts` › CT-14 e "PROFISSIONAL só vê a própria agenda" |
 | CT-15 | RN03 / US03 | Agendamento com mais de 24h de antecedência | Reserva para daqui a 7+ dias | 1. Reservar. 2. Ler as notificações criadas. | Confirmação imediata e lembrete exatamente 24h antes, com nome, serviço, data, horário e profissional | `agendar_para = início − 24h`; texto contém os 5 dados | Conforme esperado | ✅ | `notificacoes.test.ts` › CT-15; `regras.test.ts` › RN03 |
 | CT-16 | L09 | Provedor de WhatsApp falha no envio | Provedor simulado que sempre falha | 1. Processar a fila 5 vezes, avançando o relógio. | Reagenda com espera crescente (5, 10, 15, 20 min) e marca FALHOU na 5ª tentativa; não tenta antes da hora nem depois de FALHOU | `tentativas` e `agendar_para` a cada rodada; status final FALHOU | Conforme esperado | ✅ | `notificacoes.test.ts` › CT-16 |
-| CT-17 | RNF01 | Telas em 360 px de largura | API e web rodando com o seed | Roteiro da seção 5.3 | Sem rolagem horizontal; ações acessíveis | Inspeção visual + `scrollWidth ≤ 360` | 7 telas com `scrollWidth = 360`; botões com 44 px ou mais | ✅ | Seção 5.3 e capturas em `docs/testes/evidencias/` |
+| CT-17 | RNF01 | Telas em 360 px de largura | API e web rodando com o seed | Roteiro da seção 5.3 | Sem rolagem horizontal; ações acessíveis | Inspeção visual + `scrollWidth ≤ 360` | 6 telas medidas com `scrollWidth = 360` (Agendar, Login, Agenda, Financeiro, Serviços, Profissionais); Confirmação conferida pela captura; barra inferior com itens de 56 px de altura (medição do agente da interface) | ✅ | Seção 5.3 e capturas em `docs/testes/evidencias/` |
 
 ### 5.2 Casos complementares (segurança, LGPD e robustez)
 
@@ -117,7 +117,7 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 |---|---|---|---|---|---|---|
 | 1 | Agendar (Tela 1) | Escolher Pé e Mão, sexta 04/12, "Qualquer profissional" | Horários 08:30–18:00 vindos da API; 12:00 e 12:30 ausentes (almoços de Ana e Beatriz) | 360 | ✅ | [01-agendar](docs/testes/evidencias/ct-17-360px-01-agendar.png) |
 | 2 | Agendar | Escolher 09:00, preencher nome e WhatsApp fictícios, marcar consentimento, confirmar | Reserva criada e atribuída a Ana, primeira na ordem (RN04) | 360 | ✅ | — |
-| 3 | Confirmação (Tela 2) | — | "Tudo Certo!" com serviço, profissional, data, horário e mensagem de confirmação; log da API mostra o envio simulado com número mascarado (`5583*****0101`) | 360 | ✅ | [02-confirmacao](docs/testes/evidencias/ct-09-360px-02-confirmacao.png) |
+| 3 | Confirmação (Tela 2) | — | "Tudo Certo!" com serviço, profissional, data, horário e mensagem de confirmação; log da API mostra o envio simulado com número mascarado (`5583*****0101`) | não medido (inspeção da captura) | ✅ | [02-confirmacao](docs/testes/evidencias/ct-09-360px-02-confirmacao.png) |
 | 4 | Login | Abrir sem sessão | Formulário sem as senhas de demonstração (após DEF-03) | 360 | ✅ | — |
 | 5 | Agenda (Tela 3) | Entrar como ADMIN, dia 03/12 | Cartões por horário com status, almoços como "Horário Bloqueado" e horários ociosos por profissional | 360 | ✅ | [03-agenda](docs/testes/evidencias/ct-17-360px-03-agenda.png) |
 | 6 | Financeiro (Tela 4) | Abrir o balanço de 03/12 | Caixa (60%) R$ 138,00; Ana R$ 66,00; Juliana R$ 26,00, os mesmos números do protótipo; cores iguais às da agenda (após DEF-04) | 360 | ✅ | [04-financeiro](docs/testes/evidencias/ct-11-360px-04-financeiro.png) |
@@ -128,12 +128,12 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 
 | # | Data | Versão (commit) | Executado por | Escopo | Resultado | Evidência |
 |---|---|---|---|---|---|---|
-| 1 | 03/12/2026 | `57eac65` | Felipe Monteiro (com Claude Code) | API — unitários + integração | 78 de 80 aprovados; **2 defeitos** (DEF-01, DEF-02) | [execução 1](docs/testes/evidencias/2026-12-03-api-execucao-1-com-falhas.txt) |
-| 2 | 03/12/2026 | `83b6d06` | Felipe Monteiro (com Claude Code) | API — após correções, com cobertura | **81 de 81 aprovados**; cobertura de linhas 83,6% (regras de negócio 100%) | [execução 2](docs/testes/evidencias/2026-12-03-api-execucao-2-aprovada.txt) |
+| 1 | 03/12/2026 | `57eac65` | Claude Code (execução automatizada; a revisar pela equipe) | API — unitários + integração | 78 de 80 aprovados; **2 defeitos** (DEF-01, DEF-02) | [execução 1](docs/testes/evidencias/2026-12-03-api-execucao-1-com-falhas.txt) |
+| 2 | 03/12/2026 | `83b6d06` | Claude Code (execução automatizada; a revisar pela equipe) | API — após correções, com cobertura | **81 de 81 aprovados**; cobertura de linhas 83,6% (regras de negócio 100%) | [execução 2](docs/testes/evidencias/2026-12-03-api-execucao-2-aprovada.txt) |
 
-| 3 | 03/12/2026 | `0c8db40` | Felipe Monteiro (com Claude Code) | Web — componentes (entrega do agente da interface) | 42 de 42 aprovados, com API simulada | — |
-| 4 | 03/12/2026 | `842f29c` | Felipe Monteiro (com Claude Code) | Ponta a ponta em 360 px contra a API real (seção 5.3) | 8 passos aprovados; **2 defeitos** (DEF-03, DEF-04) encontrados na primeira passada e corrigidos | Capturas em `docs/testes/evidencias/` |
-| 5 | 03/12/2026 | `842f29c` | Felipe Monteiro (com Claude Code) | Web — após correções | **45 de 45 aprovados**; os testes de regressão reprovam o código anterior às correções | [execução web](docs/testes/evidencias/2026-12-03-web-execucao-aprovada.txt) |
+| 3 | 03/12/2026 | `0c8db40` | Claude Code (execução automatizada; a revisar pela equipe) | Web — componentes (entrega do agente da interface) | 42 de 42 aprovados, com API simulada | — |
+| 4 | 03/12/2026 | `842f29c` | Claude Code (execução automatizada; a revisar pela equipe) | Ponta a ponta em 360 px contra a API real (seção 5.3) | 8 passos aprovados; **2 defeitos** (DEF-03, DEF-04) encontrados na primeira passada e corrigidos | Capturas em `docs/testes/evidencias/` |
+| 5 | 03/12/2026 | `842f29c` | Claude Code (execução automatizada; a revisar pela equipe) | Web — após correções | **45 de 45 aprovados**; os testes de regressão reprovam o código anterior às correções | [execução web](docs/testes/evidencias/2026-12-03-web-execucao-aprovada.txt) |
 
 A cada push, o GitHub Actions roda a suíte da API (com MySQL) e a da web — histórico na aba **Actions** do repositório.
 
@@ -147,7 +147,7 @@ A cada push, o GitHub Actions roda a suíte da API (com MySQL) e a da web — hi
 | DEF-03 | Média (segurança) | Teste ponta a ponta (passo 4 da seção 5.3) | A tela de login exibia **sempre** os e-mails e senhas de demonstração. Na aplicação publicada (Entrega 4), qualquer visitante veria a senha do ADMIN do seed. | O bloco de ajuda da demonstração não dependia do ambiente. | O bloco só aparece com `VITE_MOSTRAR_ACESSO_DEMO=true`, usado apenas no ambiente local. Teste de regressão nos dois sentidos. | `67628df` | Corrigido |
 | DEF-04 | Baixa (interface) | Teste ponta a ponta (passos 5 e 6) | A cor de cada profissional mudava entre as telas: Ana azul na agenda e roxa no financeiro. | A agenda usava a posição na lista de profissionais; o financeiro, um deslocamento fixo (`i + 2`). | Hook único `useProfissionaisComCor`, com cor pela ordem de cadastro em todas as telas. Teste de regressão. | `5efafcf` | Corrigido |
 
-Os commits mostram o ciclo completo: o código com o defeito, o teste que falhou (`57eac65`), a correção e a nova execução aprovada (`83b6d06`).
+Os commits mostram o ciclo completo: o código com o defeito, o teste que falhou (`57eac65`), a correção e a nova execução aprovada (`83b6d06`). **Transparência:** a sequência de commits foi organizada depois que as correções já existiam. O código com defeito foi reconstruído e reproduz exatamente as mesmas falhas, e a primeira execução está salva na [evidência 1](docs/testes/evidencias/2026-12-03-api-execucao-1-com-falhas.txt).
 
 ### 7.1 Defeitos corrigidos pelo agente da interface antes do primeiro commit
 

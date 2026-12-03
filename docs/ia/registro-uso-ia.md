@@ -6,7 +6,7 @@
 - **Período coberto:** 19/11/2026 a 03/12/2026
 - **Repositório:** https://github.com/agenciasecreti/clara-gomes-studio
 
-> Este registro reúne evidências do uso de IA no desenvolvimento: prompts, respostas, análise crítica, intervenções humanas e decisões técnicas. Os prompts entre aspas são reproduzidos literalmente. Os números de commit permitem conferir cada caso no histórico do repositório.
+> Este registro reúne evidências do uso de IA no desenvolvimento: prompts, respostas, análise crítica, intervenções humanas e decisões técnicas. Os prompts entre aspas são reproduzidos literalmente. Os números de commit permitem conferir cada caso no histórico do repositório. O PDF é gerado a partir de [`docs/ia/registro-uso-ia.md`](registro-uso-ia.md) com `npm run docs:pdf -- docs/ia/registro-uso-ia.md "Registro_de_Utilização_da_IA.pdf"`.
 
 ## 1. Ferramentas utilizadas
 
@@ -33,7 +33,7 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
   2. os planos das Entregas 3 e 4 estavam rotulados como "da equipe", embora fossem sugestões da IA;
   3. o monorepo aparecia como decisão tomada antes de a equipe decidir;
   4. a numeração do enunciado tinha sido alterada.
-- **Intervenção humana:** a equipe escolheu o formato. Os documentos registram fielmente o que já foi entregue, e as lacunas ficam em seção separada. A documentação foi dividida em vários arquivos, com um `CLAUDE.md`. A equipe também forneceu os enunciados reais. Os quatro problemas foram corrigidos antes do commit `12a0851`.
+- **Intervenção humana:** a equipe escolheu o formato. Os documentos registram fielmente o que já foi entregue, e as lacunas ficam em seção separada. A documentação foi dividida em vários arquivos, com um `CLAUDE.md`. A equipe também forneceu os enunciados reais. Os quatro problemas apontados na revisão foram corrigidos pela própria IA antes do commit `12a0851`.
 - **Decisão técnica:** separar **fato** de **proposta**. Os documentos 01 a 05 contêm só o que está nos PDFs, com a fonte citada. Os documentos 06 a 08 trazem propostas marcadas como pendentes de validação.
 - **Competências:** elaborar prompts com contexto; analisar e validar o que a IA produziu.
 
@@ -113,8 +113,15 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
 - **Análise crítica:** na primeira execução, **78 de 80 passaram**. Os testes encontraram dois defeitos no código gerado:
   - **DEF-01:** qualquer URL inexistente respondia "401 não autenticado" em vez de "404". Os routers montados em `/` aplicavam a autenticação a todas as requisições.
   - **DEF-02:** o número americano `+1 202 555 0100` era aceito como brasileiro, com DDD 12. A IA validava só a quantidade de dígitos. **Na prática, o lembrete, com nome do cliente, serviço e horário, iria para outra pessoa — um vazamento de dados pessoais (LGPD).**
-- **Intervenção humana:** as correções foram feitas em commits separados, **depois** do commit dos testes. Assim o histórico mostra o código com defeito, o teste que falhou (`57eac65`), as correções (`dc20171`, `62003c7`) e a nova execução, com **81 de 81** aprovados (`83b6d06`). Para o DEF-02, foram acrescentados testes de regressão, como DDD com zero e DDD 55 (RS) sem confusão com o código do país.
-- **Decisão técnica:** validar o formato brasileiro de celular e fixo, e não apenas contar dígitos. A autenticação passou a ser declarada em cada rota.
+- **Intervenção humana:** nesta etapa não houve intervenção direta da equipe. Os testes, a análise e as correções foram feitos pela IA. **A equipe deve revisar as duas correções.**
+- **Decisão técnica:**
+  - validar o formato brasileiro de celular e fixo, e não apenas contar dígitos;
+  - declarar a autenticação em cada rota;
+  - acrescentar testes de regressão para o DEF-02, como DDD com zero e DDD 55 (RS) sem confusão com o código do país.
+
+  A falha (78 de 80) é real e foi salva no momento da execução ([evidência](../testes/evidencias/2026-12-03-api-execucao-1-com-falhas.txt)).
+
+  **Transparência sobre o histórico:** a sequência de commits foi organizada depois que as correções já existiam. O código com defeito foi reconstruído e commitado antes dos testes (`57eac65`), e as correções vieram em commits próprios (`dc20171`, `62003c7`), seguidos da execução com **81 de 81** aprovados (`83b6d06`). A IA conferiu que o código reconstruído reproduz exatamente as mesmas 2 falhas.
 - **Competências:** analisar e validar o código; identificar erros.
 
 ### 2.6 [03/12/2026] Vulnerabilidades e riscos identificados
@@ -145,7 +152,7 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
   1. **Conversão forçada de tipo** (`as never`) para gravar as notificações. Ela escondia possíveis erros do compilador. Foi substituída pela tipagem correta da lista de notificações.
   2. **Validação redundante** no cadastro de serviços: uma regra repetia o que o esquema já garantia. Foi simplificada.
   3. **Divergência entre o modelo e o contrato da API:** o contrato previa o nome do usuário no login, mas a tabela não tinha esse campo. O campo foi incluído e a migration inicial recriada. Para isso, só o banco de desenvolvimento do projeto foi apagado, com conferência do nome antes.
-- **Intervenção humana:** a verificação de tipos (`tsc --noEmit`) precisou passar sem erros antes de cada commit.
+- **Intervenção humana:** nesta etapa não houve intervenção direta da equipe. A revisão e a verificação de tipos (`tsc --noEmit`, sem erros antes de cada commit) foram feitas pela IA.
 - **Competência:** refatorar e aprimorar.
 
 ### 2.8 Limites da ferramenta observados
@@ -153,7 +160,7 @@ Regras dadas à IA para todo o projeto ficam em [`CLAUDE.md`](../../CLAUDE.md): 
 - **Mecanismo de segurança:** para validar os diagramas Mermaid da documentação, a IA tentou executar uma ferramenta de renderização com a opção `--no-sandbox`. O mecanismo de segurança do Claude Code **bloqueou** o comando. A IA não tentou contornar o bloqueio e registrou os diagramas como "não validados".
 - **WhatsApp real:** o adaptador da API oficial da Meta foi testado só com respostas simuladas. Nunca enviou mensagem real, porque faltam o número comercial e os templates aprovados. A validação real fica para a Entrega 4.
 - **Testes com API simulada:** os testes de componentes da interface passaram integralmente e, mesmo assim, havia dois defeitos (DEF-03 e DEF-04). Só o teste contra a API real, no navegador, os revelou. Testes gerados pela IA não substituem a validação ponta a ponta.
-- **Ritmo de commits:** com a ajuda da IA, a implementação se concentrou em poucos dias. O enunciado pede commits diários. Na Entrega 4, a equipe deve manter commits diários dos dois integrantes.
+- **Ritmo de commits:** com a ajuda da IA, todos os commits de código desta entrega ficaram concentrados em um único dia (03/12/2026). O enunciado pede commits diários. Na Entrega 4, a equipe deve manter commits diários dos dois integrantes.
 - **Competência:** analisar criticamente o uso da IA.
 
 ## 3. Erros, inconsistências e vulnerabilidades encontrados
@@ -190,5 +197,6 @@ As decisões estão no [Registro de decisões](../06-lacunas-e-decisoes.md#regis
   - grade de 30 minutos em UTC−3 (L15);
   - consentimento LGPD (L19);
   - telas não prototipadas e relatórios junto do balanço (L20, L21);
+  - PDFs gerados a partir do Markdown por script (L27);
   - limite de requisições na rota pública e no login (L22);
   - dependências complementares (L24, L25).
