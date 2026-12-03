@@ -1,0 +1,149 @@
+
+ RUN  v2.1.9 ./apps/api
+      Coverage enabled with v8
+
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > login com senha errada é recusado com 401 e mensagem genérica
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > login devolve token e dados do usuário sem a senha
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > área administrativa sem token responde 401
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > token adulterado responde 401
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > CT-13: PROFISSIONAL não pode editar serviço (403)
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > PROFISSIONAL não pode mudar status nem ver relatórios (403)
+ ✓ tests/integracao/administracao.test.ts > Autenticação e permissões (L01, US05) > rota inexistente responde 404, mesmo sem token
+ ✓ tests/integracao/administracao.test.ts > US05 — catálogo de serviços > ADMIN cria serviço com valor decimal
+ ✓ tests/integracao/administracao.test.ts > US05 — catálogo de serviços > recusa valor com mais de 2 casas ou negativo (400)
+ ✓ tests/integracao/administracao.test.ts > US05 — catálogo de serviços > CT-12: reajuste de R$ 35 para R$ 40 não altera agendamentos antigos (valor_final congelado)
+ ✓ tests/integracao/administracao.test.ts > US05 — catálogo de serviços > serviço inativado some do catálogo público
+ ✓ tests/integracao/administracao.test.ts > US04 / RN02 — financeiro > CT-10: concluir serviço de R$ 55 → profissional R$ 22 e salão R$ 33
+ ✓ tests/integracao/administracao.test.ts > US04 / RN02 — financeiro > CT-11: balanço com os dados do protótipo (caixa R$ 138; Ana R$ 66; Juliana R$ 26)
+ ✓ tests/integracao/administracao.test.ts > US04 / RN02 — financeiro > transição de status inválida é recusada (422)
+ ✓ tests/integracao/administracao.test.ts > US04 / RN02 — financeiro > cancelamento libera o horário e cancela as mensagens pendentes
+ ✓ tests/integracao/administracao.test.ts > US04 / RN02 — financeiro > relatório resumo (RF07) traz faturamento, mais vendidos e ociosidade
+ ✓ tests/integracao/administracao.test.ts > US02 — agenda do dia > ADMIN vê todos os atendimentos e os almoços, em ordem de horário
+ ✓ tests/integracao/administracao.test.ts > US02 — agenda do dia > CT-14: filtro por profissional mostra só os atendimentos dela
+ ✓ tests/integracao/administracao.test.ts > US02 — agenda do dia > PROFISSIONAL só vê a própria agenda, sem o WhatsApp do cliente (LGPD)
+ ✓ tests/integracao/agendamento-publico.test.ts > Catálogo público > lista serviços ativos com valor em string de 2 casas
+ ✓ tests/integracao/agendamento-publico.test.ts > Catálogo público > lista só os profissionais que prestam o serviço (L02)
+ ✓ tests/integracao/agendamento-publico.test.ts > RN01 — funcionamento de segunda a sábado, 08:30–19:00 > CT-01: domingo não oferece horários e a reserva é recusada (422)
+ ✓ tests/integracao/agendamento-publico.test.ts > RN01 — funcionamento de segunda a sábado, 08:30–19:00 > CT-02: serviço que terminaria após 19:00 não é oferecido nem aceito
+ ✓ tests/integracao/agendamento-publico.test.ts > RN01 — funcionamento de segunda a sábado, 08:30–19:00 > CT-02b: horário antes da abertura é recusado
+ ✓ tests/integracao/agendamento-publico.test.ts > RN01 — funcionamento de segunda a sábado, 08:30–19:00 > CT-03: feriado cadastrado bloqueia o dia
+ ✓ tests/integracao/agendamento-publico.test.ts > RN01 — funcionamento de segunda a sábado, 08:30–19:00 > dia que já passou não oferece horários e a reserva é recusada
+ ✓ tests/integracao/agendamento-publico.test.ts > Conflitos de agenda (RF04, RNF04) > CT-04: almoço da profissional não aparece como disponível
+ ✓ tests/integracao/agendamento-publico.test.ts > Conflitos de agenda (RF04, RNF04) > CT-05: segundo agendamento sobreposto para a mesma profissional é recusado com 409
+ ✓ tests/integracao/agendamento-publico.test.ts > Conflitos de agenda (RF04, RNF04) > bloqueio pontual do salão remove os horários do período
+ ✓ tests/integracao/agendamento-publico.test.ts > Conflitos de agenda (RF04, RNF04) > CT-06: reservas simultâneas para o mesmo horário — só uma é criada
+ ✓ tests/integracao/agendamento-publico.test.ts > Conflitos de agenda (RF04, RNF04) > CT-06b: a trava do banco protege mesmo sem a checagem prévia do serviço
+ ✓ tests/integracao/agendamento-publico.test.ts > RN04 — atribuição de profissional > CT-07: sem preferência vai para a primeira livre que presta o serviço, na ordem
+ ✓ tests/integracao/agendamento-publico.test.ts > RN04 — atribuição de profissional > CT-07b: a ordem de desempate vem do cadastro (campo ordem), não do nome
+ ✓ tests/integracao/agendamento-publico.test.ts > RN04 — atribuição de profissional > CT-08: com profissional escolhida, a busca fica restrita à grade dela
+ ✓ tests/integracao/agendamento-publico.test.ts > RN04 — atribuição de profissional > profissional que não presta o serviço é recusada (422)
+ ✓ tests/integracao/agendamento-publico.test.ts > US01 — confirmação e dados do cliente > CT-09 (API): a resposta traz os dados da tela de confirmação
+ ✓ tests/integracao/agendamento-publico.test.ts > US01 — confirmação e dados do cliente > L19: sem consentimento LGPD a reserva é recusada (400)
+ ✓ tests/integracao/agendamento-publico.test.ts > US01 — confirmação e dados do cliente > WhatsApp inválido é recusado (400)
+ ✓ tests/integracao/agendamento-publico.test.ts > US01 — confirmação e dados do cliente > o mesmo WhatsApp reaproveita o cadastro do cliente
+ ✓ tests/unit/regras.test.ts > RN01 — dias e horário de funcionamento > CT-01: domingo não é dia de funcionamento; segunda a sábado são
+ ✓ tests/unit/regras.test.ts > RN01 — dias e horário de funcionamento > CT-03: feriado bloqueia mesmo em dia útil
+ ✓ tests/unit/regras.test.ts > RN01 — dias e horário de funcionamento > CT-02: serviço precisa começar a partir de 08:30 e terminar até 19:00
+ ✓ tests/unit/regras.test.ts > RN01 — dias e horário de funcionamento > a grade de 30 min de um serviço de 60 min vai de 08:30 a 18:00
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > sobreposição considera o fim exclusivo
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > CT-04: horário de almoço não aparece como disponível
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > CT-05: horário ocupado e os que se sobrepõem a ele saem da lista
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > respeita uma jornada menor que o horário do salão
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > não oferece horários anteriores a "agora" no dia de hoje
+ ✓ tests/unit/regras.test.ts > Disponibilidade (RF04, US01) > calcula os períodos ociosos da jornada (US02)
+ ✓ tests/unit/regras.test.ts > RN02 — divisão 60/40 > CT-10: serviço de R$ 55,00 → profissional R$ 22,00 e salão R$ 33,00
+ ✓ tests/unit/regras.test.ts > RN02 — divisão 60/40 > as duas partes sempre somam o valor total, mesmo com arredondamento
+ ✓ tests/unit/regras.test.ts > RN02 — divisão 60/40 > arredonda a comissão meio-para-cima (R$ 0,05 × 40% = R$ 0,02)
+ ✓ tests/unit/regras.test.ts > RN02 — divisão 60/40 > o percentual é parametrizável (US04)
+ ✓ tests/unit/regras.test.ts > RN02 — divisão 60/40 > recusa valor negativo e percentual fora de 0–100
+ ✓ tests/unit/regras.test.ts > RN04 — ordem dos candidatos > CT-07: ordena pelo campo ordem e depois pelo nome
+ ✓ tests/unit/regras.test.ts > L05 — ciclo de vida do agendamento > permite PENDENTE → CONFIRMADO → CONCLUIDO
+ ✓ tests/unit/regras.test.ts > L05 — ciclo de vida do agendamento > não permite reabrir um agendamento concluído ou cancelado
+ ✓ tests/unit/regras.test.ts > WhatsApp do cliente (LGPD) > normaliza números com máscara e DDI
+ ✓ tests/unit/regras.test.ts > WhatsApp do cliente (LGPD) > recusa números incompletos ou estrangeiros
+ ✓ tests/unit/regras.test.ts > WhatsApp do cliente (LGPD) > aceita DDD 55 (RS) sem confundir com o DDI
+ ✓ tests/unit/regras.test.ts > WhatsApp do cliente (LGPD) > mascara o número para logs
+ ✓ tests/unit/regras.test.ts > RN03 / US03 — conteúdo das mensagens > CONFIRMACAO traz nome, serviço, data, horário e profissional
+ ✓ tests/unit/regras.test.ts > RN03 / US03 — conteúdo das mensagens > LEMBRETE_24H traz nome, serviço, data, horário e profissional
+ ✓ tests/integracao/notificacoes.test.ts > RN03 / US03 — mensagens do agendamento > CT-15: com mais de 24h de antecedência, cria confirmação imediata e lembrete 24h antes
+ ✓ tests/integracao/notificacoes.test.ts > RN03 / US03 — mensagens do agendamento > com menos de 24h de antecedência, só a confirmação é criada
+ ✓ tests/integracao/notificacoes.test.ts > L09 — fila de envio com reprocessamento > envia as mensagens vencidas e guarda o id do provedor
+ ✓ tests/integracao/notificacoes.test.ts > L09 — fila de envio com reprocessamento > CT-16: falha no provedor é reprocessada com espera crescente até o limite de tentativas
+ ✓ tests/integracao/notificacoes.test.ts > L09 — fila de envio com reprocessamento > não envia mensagens de agendamento cancelado
+ ✓ tests/integracao/notificacoes.test.ts > L09 — fila de envio com reprocessamento > não envia lembrete de horário que já passou
+ ✓ tests/unit/provedores.test.ts > L12 — provedores de mensagem (nenhum envio real nos testes) > ConsoleProvider não registra o número completo nem o texto no log (LGPD)
+ ✓ tests/unit/provedores.test.ts > L12 — provedores de mensagem (nenhum envio real nos testes) > MetaCloudProvider monta o template com os parâmetros da US03 (fetch simulado)
+ ✓ tests/unit/provedores.test.ts > L12 — provedores de mensagem (nenhum envio real nos testes) > MetaCloudProvider sem template envia texto simples
+ ✓ tests/unit/provedores.test.ts > L12 — provedores de mensagem (nenhum envio real nos testes) > erro da API não vaza o token
+ ✓ tests/unit/provedores.test.ts > L12 — provedores de mensagem (nenhum envio real nos testes) > exige token e número configurados
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > converte hora local em instante UTC e volta
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > 21:30 local ainda é o mesmo dia local (00:30 UTC do dia seguinte)
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > limites do dia local
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > dia da semana: 2026-12-06 é domingo e 2026-12-07 é segunda
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > soma dias atravessando o mês e o ano
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > valida datas e horas
+ ✓ tests/unit/tempo.test.ts > Datas e fuso do estúdio (L15, UTC−3) > formata data curta para as mensagens
+
+ Test Files  6 passed (6)
+      Tests  81 passed (81)
+   Start at  16:18:26
+   Duration  4.45s (transform 142ms, setup 23ms, collect 768ms, tests 1.50s, environment 1ms, prepare 223ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   83.55 |     88.5 |   76.19 |   83.55 |                   
+ src               |   97.22 |      100 |     100 |   97.22 |                   
+  app.ts           |   94.44 |      100 |     100 |   94.44 | 18                
+  routes.ts        |     100 |      100 |     100 |     100 |                   
+ src/config        |     100 |      100 |     100 |     100 |                   
+  env.ts           |     100 |      100 |     100 |     100 |                   
+ src/domain        |     100 |    96.29 |     100 |     100 |                   
+  regras.ts        |     100 |    96.29 |     100 |     100 | 104,177           
+ src/http          |     100 |      100 |   88.88 |     100 |                   
+  erros.ts         |     100 |      100 |   85.71 |     100 |                   
+  formatar.ts      |     100 |      100 |     100 |     100 |                   
+  rota.ts          |     100 |      100 |     100 |     100 |                   
+ src/lib           |     100 |    94.11 |     100 |     100 |                   
+  prisma.ts        |     100 |      100 |     100 |     100 |                   
+  tempo.ts         |     100 |    94.11 |     100 |     100 | 9                 
+ src/middlewares   |   88.46 |       70 |     100 |   88.46 |                   
+  autenticacao.ts  |     100 |      100 |     100 |     100 |                   
+  tratar-erros.ts  |      75 |       40 |     100 |      75 | 19-21,23-25       
+ ...s/agendamentos |   98.46 |    88.52 |   95.83 |   98.46 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  ...repository.ts |     100 |    96.29 |     100 |     100 | 120               
+  ...os.service.ts |   97.35 |    84.88 |   91.66 |   97.35 | 262-267           
+ src/modules/auth  |      86 |      100 |      60 |      86 |                   
+  ...controller.ts |   93.33 |      100 |     100 |   93.33 | 19                
+  ...repository.ts |   77.77 |      100 |      50 |   77.77 | 8-9               
+  auth.service.ts  |   84.61 |      100 |   66.66 |   84.61 | 34-37             
+ ...ules/bloqueios |   48.78 |      100 |       0 |   48.78 |                   
+  ...controller.ts |   81.81 |      100 |     100 |   81.81 | 13,20,27-28       
+  ...repository.ts |   36.84 |      100 |       0 |   36.84 | ...13,15-16,18-19 
+  ...os.service.ts |   36.58 |      100 |       0 |   36.58 | ...33,36-44,47-49 
+ ...les/financeiro |      98 |    84.61 |     100 |      98 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  ...repository.ts |     100 |      100 |     100 |     100 |                   
+  ...ro.service.ts |   96.82 |    78.94 |     100 |   96.82 | 23-24             
+ ...s/notificacoes |   64.07 |    84.21 |      75 |   64.07 |                   
+  ...r-provedor.ts |       0 |        0 |       0 |       0 | 1-17              
+  ...cacoes.job.ts |       0 |        0 |       0 |       0 | 1-20              
+  ...repository.ts |     100 |      100 |     100 |     100 |                   
+  ...es.service.ts |     100 |    91.66 |     100 |     100 | 35                
+ ...oes/provedores |   77.14 |       80 |   85.71 |   77.14 |                   
+  ...e.provider.ts |     100 |      100 |     100 |     100 |                   
+  meta.provider.ts |     100 |    83.33 |     100 |     100 | 58-60             
+  provedor.ts      |       0 |        0 |       0 |       0 | 1-16              
+ .../profissionais |   46.19 |      100 |   14.28 |   46.19 |                   
+  ...controller.ts |   83.87 |      100 |     100 |   83.87 | 14,22,30,38-39    
+  ...repository.ts |   33.92 |      100 |   14.28 |   33.92 | ...71,74-75,78-79 
+  ...is.service.ts |   40.47 |      100 |   14.28 |   40.47 | ...89,92-94,97-99 
+ ...dules/servicos |   96.73 |       85 |      90 |   96.73 |                   
+  ...controller.ts |   96.42 |      100 |     100 |   96.42 | 13                
+  ...repository.ts |     100 |       80 |     100 |     100 | 7                 
+  ...os.service.ts |   95.65 |    81.81 |   83.33 |   95.65 | 37-38             
+ src/types         |       0 |        0 |       0 |       0 |                   
+  express.d.ts     |       0 |        0 |       0 |       0 | 1-15              
+-------------------|---------|----------|---------|---------|-------------------
