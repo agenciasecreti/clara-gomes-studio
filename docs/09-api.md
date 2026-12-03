@@ -56,7 +56,8 @@ Header `Authorization: Bearer <token>` → `{ "usuario": { ... } }`.
 | `GET /financeiro/balanco?data=` | ADMIN (todos) · PROFISSIONAL (só o próprio repasse) | Balanço do dia (US04, RN02) |
 | `GET /relatorios/resumo?data=` | ADMIN | Relatórios básicos (RF07) |
 | `GET/POST /servicos`, `PUT/DELETE /servicos/:id` | ADMIN | Catálogo (US05); `DELETE` inativa |
-| `GET/POST /profissionais`, `PUT/DELETE /profissionais/:id` | ADMIN | Profissionais, serviços que prestam e horários (RF03, PB-03); `DELETE` inativa |
+| `GET /profissionais` | ADMIN e PROFISSIONAL (leitura) | Lista com serviços que prestam e horários (RF03, PB-03) |
+| `POST /profissionais`, `PUT/DELETE /profissionais/:id` | ADMIN | Cadastro; `DELETE` inativa |
 | `GET /bloqueios?data=`, `POST /bloqueios`, `DELETE /bloqueios/:id` | ADMIN | Bloqueios pontuais (L04) |
 
 ### `GET /agenda` — resposta
