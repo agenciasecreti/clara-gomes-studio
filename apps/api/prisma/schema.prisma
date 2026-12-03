@@ -1,0 +1,193 @@
+// Modelo de dados revisado — Clara Gomes Studio
+// Base: Modelo de Dados da Entrega 2 + lacunas L01–L10 decididas em docs/06-lacunas-e-decisoes.md
+// Convenção: nomes em português; camelCase no código e snake_case no banco (@map/@@map).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+/// L05 — ciclo de vida do agendamento. Ocupam a agenda: PENDENTE, CONFIRMADO, CONCLUIDO.
+enum StatusAgendamento {
+  PENDENTE
+  CONFIRMADO
+  CONCLUIDO
+  CANCELADO
+  NAO_COMPARECEU
+}
+
+/// L01 — papéis de acesso à área administrativa.
+enum Papel {
+  ADMIN
+  PROFISSIONAL
+}
+
+enum TipoNotificacao {
+  CONFIRMACAO
+  LEMBRETE_24H
+}
+
+enum StatusNotificacao {
+  PENDENTE
+  ENVIADA
+  FALHOU
+  CANCELADA
+}
+
+model Cliente {
+  id                    String        @id @default(uuid()) @db.Char(36)
+  nome                  String        @db.VarChar(120)
+  /// Somente dígitos, com DDI 55 (ex.: 5583999990000)
+  whatsapp              String        @unique @db.VarChar(20)
+  /// L19 — consentimento LGPD para uso do WhatsApp
+  consentimentoWhatsapp Boolean       @default(false) @map("consentimento_whatsapp")
+  dataCadastro          DateTime      @default(now()) @map("data_cadastro")
+  agendamentos          Agendamento[]
+
+  @@map("clientes")
+}
+
+model Profissional {
+  id           String                @id @default(uuid()) @db.Char(36)
+  nome         String                @db.VarChar(120)
+  funcao       String                @db.VarChar(60)
+  /// L14 — ordem fixa de desempate da RN04 ("primeiro profissional livre")
+  ordem        Int                   @default(0)
+  ativo        Boolean               @default(true)
+  servicos     ProfissionalServico[]
+  horarios     HorarioTrabalho[]
+  bloqueios    Bloqueio[]
+  agendamentos Agendamento[]
+  usuario      Usuario?
+
+  @@map("profissionais")
+}
+
+model Servico {
+  id             String                @id @default(uuid()) @db.Char(36)
+  nome           String                @db.VarChar(120)
+  /// L08 — categoria exibida no autoagendamento (US01)
+  categoria      String                @db.VarChar(60)
+  valor          Decimal               @db.Decimal(10, 2)
+  duracaoMinutos Int                   @map("duracao_minutos")
+  ativo          Boolean               @default(true)
+  profissionais  ProfissionalServico[]
+  agendamentos   Agendamento[]
+
+  @@map("servicos")
+}
+
+/// L02 — quais serviços cada profissional presta (RF03, RN04)
+model ProfissionalServico {
+  profissionalId String       @map("profissional_id") @db.Char(36)
+  servicoId      String       @map("servico_id") @db.Char(36)
+  profissional   Profissional @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+  servico        Servico      @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+
+  @@id([profissionalId, servicoId])
+  @@index([servicoId])
+  @@map("profissional_servicos")
+}
+
+model Usuario {
+  id             String        @id @default(uuid()) @db.Char(36)
+  nome           String        @db.VarChar(120)
+  email          String        @unique @db.VarChar(160)
+  senhaHash      String        @map("senha_hash") @db.VarChar(100)
+  papel          Papel
+  profissionalId String?       @unique @map("profissional_id") @db.Char(36)
+  profissional   Profissional? @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
+  ativo          Boolean       @default(true)
+  criadoEm       DateTime      @default(now()) @map("criado_em")
+
+  @@map("usuarios")
+}
+
+/// L03 — jornada semanal. diaSemana: 1 = segunda … 6 = sábado (RN01). Horas "HH:mm" no fuso do estúdio.
+model HorarioTrabalho {
+  id              String       @id @default(uuid()) @db.Char(36)
+  profissionalId  String       @map("profissional_id") @db.Char(36)
+  profissional    Profissional @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+  diaSemana       Int          @map("dia_semana")
+  horaInicio      String       @map("hora_inicio") @db.Char(5)
+  horaFim         String       @map("hora_fim") @db.Char(5)
+  /// Intervalo recorrente (almoço — US01)
+  intervaloInicio String?      @map("intervalo_inicio") @db.Char(5)
+  intervaloFim    String?      @map("intervalo_fim") @db.Char(5)
+
+  @@unique([profissionalId, diaSemana])
+  @@map("horarios_trabalho")
+}
+
+/// L04 — bloqueios pontuais. profissionalId nulo = salão inteiro.
+model Bloqueio {
+  id             String        @id @default(uuid()) @db.Char(36)
+  profissionalId String?       @map("profissional_id") @db.Char(36)
+  profissional   Profissional? @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+  inicio         DateTime
+  fim            DateTime
+  motivo         String        @db.VarChar(120)
+
+  @@index([inicio, fim])
+  @@map("bloqueios")
+}
+
+/// L04 — feriados (RN01). data no formato "YYYY-MM-DD".
+model Feriado {
+  data      String @id @db.Char(10)
+  descricao String @db.VarChar(120)
+
+  @@map("feriados")
+}
+
+model Agendamento {
+  id                 String            @id @default(uuid()) @db.Char(36)
+  clienteId          String            @map("cliente_id") @db.Char(36)
+  profissionalId     String            @map("profissional_id") @db.Char(36)
+  servicoId          String            @map("servico_id") @db.Char(36)
+  cliente            Cliente           @relation(fields: [clienteId], references: [id])
+  profissional       Profissional      @relation(fields: [profissionalId], references: [id])
+  servico            Servico           @relation(fields: [servicoId], references: [id])
+  /// L10 — início e fim congelados no ato da reserva (UTC)
+  inicio             DateTime
+  fim                DateTime
+  /// Congela o preço do serviço no ato (Entrega 2)
+  valorFinal         Decimal           @map("valor_final") @db.Decimal(10, 2)
+  /// L06 — percentual de comissão do profissional congelado (RN02: 40)
+  percentualComissao Decimal           @map("percentual_comissao") @db.Decimal(5, 2)
+  /// RN02 — parte do profissional
+  comissaoProf       Decimal           @map("comissao_prof") @db.Decimal(10, 2)
+  status             StatusAgendamento @default(PENDENTE)
+  concluidoEm        DateTime?         @map("concluido_em")
+  criadoEm           DateTime          @default(now()) @map("criado_em")
+  atualizadoEm       DateTime          @updatedAt @map("atualizado_em")
+  notificacoes       Notificacao[]
+
+  @@index([profissionalId, inicio])
+  @@index([inicio])
+  @@map("agendamentos")
+}
+
+/// L09 — fila persistente de mensagens (confirmação e lembrete 24h — RN03)
+model Notificacao {
+  id                 String            @id @default(uuid()) @db.Char(36)
+  agendamentoId      String            @map("agendamento_id") @db.Char(36)
+  agendamento        Agendamento       @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  tipo               TipoNotificacao
+  status             StatusNotificacao @default(PENDENTE)
+  mensagem           String            @db.Text
+  tentativas         Int               @default(0)
+  agendarPara        DateTime          @map("agendar_para")
+  enviadaEm          DateTime?         @map("enviada_em")
+  erro               String?           @db.VarChar(500)
+  idMensagemProvedor String?           @map("id_mensagem_provedor") @db.VarChar(120)
+
+  @@unique([agendamentoId, tipo])
+  @@index([status, agendarPara])
+  @@map("notificacoes")
+}
