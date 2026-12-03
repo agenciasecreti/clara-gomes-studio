@@ -8,7 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import * as api from '../../services/api';
 import { mensagemDoErro } from '../../services/erros';
 import type { Balanco, ResumoRelatorios } from '../../services/tipos';
-import { corDoIndice } from '../../utils/cores';
+import { useProfissionaisComCor } from '../../hooks/useProfissionaisComCor';
 import { formatarMoeda, formatarPercentual, hojeISO, paraNumero } from '../../utils/formatacao';
 
 /** Tela 4 — Balanço do Dia (US04, RN02) + Relatórios (RF07, só ADMIN). */
@@ -53,6 +53,9 @@ export function Financeiro() {
     };
   }, [data, ehAdmin]);
 
+  // Mesma cor por profissional da agenda (DEF-04).
+  const { corDe } = useProfissionaisComCor((balanco?.repasses ?? []).map((r) => r.profissional.id));
+
   // Percentual vem da API (parametrizado — US04); caixa = 100 − comissão.
   const comissao = paraNumero(balanco?.percentualComissao ?? 40);
   const caixaPercentual = 100 - comissao;
@@ -92,9 +95,8 @@ export function Financeiro() {
                   </p>
                 ) : (
                   <ul className="space-y-3">
-                    {balanco.repasses.map((r, i) => (
-                      // i + 2: começa em roxo/laranja, como no protótipo (Ana roxo, Juliana laranja).
-                      <li key={r.profissional.id} className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${corDoIndice(i + 2)}`}>
+                    {balanco.repasses.map((r) => (
+                      <li key={r.profissional.id} className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${corDe(r.profissional.id)}`}>
                         <p className="font-semibold text-slate-800">
                           {r.profissional.nome}
                           {r.profissional.funcao ? ` (${r.profissional.funcao})` : ''}

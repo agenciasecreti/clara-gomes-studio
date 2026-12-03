@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Aviso } from '../../components/Aviso';
 import { Carregando } from '../../components/Carregando';
@@ -8,8 +8,8 @@ import { SeloStatus } from '../../components/SeloStatus';
 import { useAuth } from '../../contexts/AuthContext';
 import * as api from '../../services/api';
 import { mensagemDoErro } from '../../services/erros';
-import type { Agenda as AgendaDia, ItemAgendamento, NovoStatus, Profissional } from '../../services/tipos';
-import { corDoIndice } from '../../utils/cores';
+import type { Agenda as AgendaDia, ItemAgendamento, NovoStatus } from '../../services/tipos';
+import { useProfissionaisComCor } from '../../hooks/useProfissionaisComCor';
 import { formatarMoeda, hojeISO } from '../../utils/formatacao';
 
 const ACOES: { status: NovoStatus; rotulo: string; resultado: string; estilo: string }[] = [
@@ -26,7 +26,6 @@ export function Agenda() {
   const { ehAdmin } = useAuth();
   const [data, setData] = useState(hojeISO());
   const [filtro, setFiltro] = useState('');
-  const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [agenda, setAgenda] = useState<AgendaDia | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -34,18 +33,6 @@ export function Agenda() {
   const [confirmando, setConfirmando] = useState<{ id: string; status: NovoStatus } | null>(null);
   const [salvando, setSalvando] = useState(false);
 
-  // Lista para o filtro e para as cores (GET /profissionais é só ADMIN).
-  useEffect(() => {
-    if (!ehAdmin) return;
-    let ativo = true;
-    api
-      .listarProfissionais()
-      .then((lista) => ativo && setProfissionais([...(lista ?? [])].sort((a, b) => a.ordem - b.ordem)))
-      .catch(() => ativo && setProfissionais([]));
-    return () => {
-      ativo = false;
-    };
-  }, [ehAdmin]);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -65,14 +52,10 @@ export function Agenda() {
     void carregar();
   }, [carregar]);
 
-  // Cor estável por profissional: posição na lista cadastrada (ou ordem de aparição).
-  const corDe = useMemo(() => {
-    const ids = profissionais.map((p) => p.id);
-    for (const item of agenda?.itens ?? []) {
-      if (item.profissional && !ids.includes(item.profissional.id)) ids.push(item.profissional.id);
-    }
-    return (id: string) => corDoIndice(ids.indexOf(id));
-  }, [profissionais, agenda]);
+  // Lista para o filtro e cor estável por profissional (a mesma do financeiro).
+  const { profissionais, corDe } = useProfissionaisComCor(
+    (agenda?.itens ?? []).flatMap((item) => (item.profissional ? [item.profissional.id] : [])),
+  );
 
   async function aplicarStatus(item: ItemAgendamento, status: NovoStatus) {
     setSalvando(true);
