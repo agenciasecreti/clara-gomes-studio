@@ -1,0 +1,22 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+coverage/
+*.tsbuildinfo
+
+# Segredos e ambiente (nunca versionar — L19)
+.env
+.env.*
+!.env.example
+
+# Sistema / editores
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
