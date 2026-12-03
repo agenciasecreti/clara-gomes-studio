@@ -49,12 +49,16 @@ publicoRouter.post(
   }),
 );
 
-/** Área administrativa — agenda (US02) e status (L05). */
+/**
+ * Área administrativa — agenda (US02) e status (L05).
+ * A autenticação fica em cada rota: este router é montado em '/', e um `router.use(autenticar)`
+ * responderia 401 para qualquer URL inexistente em vez de 404 (defeito DEF-01).
+ */
 export const agendaRouter = Router();
-agendaRouter.use(autenticar);
 
 agendaRouter.get(
   '/agenda',
+  autenticar,
   rota(async (req, res) => {
     res.json(await agendamentosService.agenda(req.query, req.usuario!));
   }),
@@ -62,6 +66,7 @@ agendaRouter.get(
 
 agendaRouter.patch(
   '/agendamentos/:id/status',
+  autenticar,
   exigirPapel('ADMIN'),
   rota(async (req, res) => {
     res.json(await agendamentosService.alterarStatus(req.params.id, req.body));
