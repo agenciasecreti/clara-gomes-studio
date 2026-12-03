@@ -76,6 +76,8 @@ async function main() {
   const s = async (nome: string, categoria: string, valor: number, duracaoMinutos: number) =>
     prisma.servico.create({ data: { nome, categoria, valor: valor.toFixed(2), duracaoMinutos } });
   const peEMao = await s('Pé e Mão', 'Unhas', 55, 60);
+  const pe = await s('Pé', 'Unhas', 30, 30);
+  const mao = await s('Mão', 'Unhas', 30, 30);
   const esmaltacao = await s('Esmaltação', 'Unhas', 35, 30);
   const corte = await s('Corte', 'Cabelo', 60, 60);
   const escova = await s('Escova', 'Cabelo', 45, 45);
@@ -94,12 +96,13 @@ async function main() {
         horarios: { create: semana(...almoco) },
       },
     });
-  const ana = await p('Ana', 'Manicure', 1, [peEMao.id, esmaltacao.id], ['12:00', '13:00']);
-  const beatriz = await p('Beatriz', 'Manicure', 2, [peEMao.id, esmaltacao.id], ['12:30', '13:30']);
+  const servicosManicure = [peEMao.id, pe.id, mao.id, esmaltacao.id];
+  const ana = await p('Ana', 'Manicure', 1, servicosManicure, ['12:00', '13:00']);
+  const beatriz = await p('Beatriz', 'Manicure', 2, servicosManicure, ['12:30', '13:30']);
   const juliana = await p('Juliana', 'Esteticista', 3, [limpezaPele.id, sobrancelha.id], ['12:00', '13:00']);
   const clara = await p('Clara', 'Cabeleireira', 4, [corte.id, escova.id], ['13:00', '14:00']);
-  await p('Clara Gomes', 'Manicure', 5, [peEMao.id, esmaltacao.id], ['12:00', '13:00']);
-  await p('Gisele Gomes', 'Manicure', 6, [peEMao.id, esmaltacao.id], ['12:30', '13:30']);
+  await p('Clara Gomes', 'Manicure', 5, servicosManicure, ['12:00', '13:00']);
+  await p('Gisele Gomes', 'Manicure', 6, servicosManicure, ['12:30', '13:30']);
 
   await prisma.usuario.create({
     data: { nome: 'Clara Gomes (Proprietária)', email: 'admin@exemplo.com', senhaHash: await bcrypt.hash('admin123', 10), papel: 'ADMIN' },
