@@ -38,6 +38,7 @@ Sistema web **Mobile First** de agendamento para o Clara Gomes Studio: autoagend
 | [06 — Lacunas e Decisões](06-lacunas-e-decisoes.md) | 27 lacunas com proposta e prioridade, modelo revisado, registro de decisões | **Análise / proposta** (gerada com IA, a validar) |
 | [07 — Plano da Entrega 3](07-plano-entrega-3.md) | Checklist, escopo, ordem de implementação, Git, testes, registro de IA | **Plano / proposta** (gerado com IA, a validar) |
 | [08 — Plano da Entrega 4](08-plano-entrega-4.md) | Checklist, implantação, README, manual, relatório de IA, slides | **Plano / proposta** (gerado com IA, a validar) |
+| [10 — Design System](10-design-system.md) | Identidade derivada da logo: tokens de cor com contraste WCAG medido, tipografia, componentes, regras de uso | **Decisão** (Felipe, 2026-12-03; produzido com IA) — substitui na implementação a identidade do doc 05 |
 
 **Regra da documentação:** os documentos 01–05 só contêm o que está nos PDFs entregues (com a fonte indicada). Toda proposta, correção ou inferência fica em 06–08 — produzida com apoio de IA (Claude Code) e válida somente depois de registrada no [Registro de decisões](06-lacunas-e-decisoes.md#registro-de-decisões).
 
