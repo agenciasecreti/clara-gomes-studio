@@ -98,6 +98,8 @@ async function main() {
   const beatriz = await p('Beatriz', 'Manicure', 2, [peEMao.id, esmaltacao.id], ['12:30', '13:30']);
   const juliana = await p('Juliana', 'Esteticista', 3, [limpezaPele.id, sobrancelha.id], ['12:00', '13:00']);
   const clara = await p('Clara', 'Cabeleireira', 4, [corte.id, escova.id], ['13:00', '14:00']);
+  await p('Clara Gomes', 'Manicure', 5, [peEMao.id, esmaltacao.id], ['12:00', '13:00']);
+  await p('Gisele Gomes', 'Manicure', 6, [peEMao.id, esmaltacao.id], ['12:30', '13:30']);
 
   await prisma.usuario.create({
     data: { nome: 'Clara Gomes (Proprietária)', email: 'admin@exemplo.com', senhaHash: await bcrypt.hash('admin123', 10), papel: 'ADMIN' },
