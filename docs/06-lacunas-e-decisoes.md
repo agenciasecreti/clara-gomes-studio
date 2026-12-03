@@ -344,6 +344,7 @@ Preencher conforme as decisões forem tomadas. Cada linha é evidência de **dec
 | 2026-12-03 | L01–L05, L07, L08, L10 | Modelo de dados revisado conforme a proposta consolidada deste documento | Modelo original da Entrega 2 | Felipe (aprovado) |
 | 2026-12-03 | L12 | Interface `ProvedorMensagens`: `ConsoleProvider` ativo em desenvolvimento/testes; adaptador da WhatsApp Cloud API (Meta) pronto para receber credenciais | Bibliotecas não oficiais | Felipe (aprovado) |
 | 2026-12-03 | L06, L09, L11, L13, L14, L15, L16, L19, L24, L25 | Propostas deste documento **adotadas por padrão** para viabilizar a Entrega 3 (agregação no balanço; tabela `notificacoes`; lock por profissional + verificação de intervalo; valor líquido = `valor_final`; desempate por `ordem`; grade de 30 min com fuso fixo UTC−3; campo Nome; consentimento; dependências complementares; sem `mysql2`) | — | **A confirmar pela equipe** |
+| 2026-12-03 | L20, L21, L22 | Telas não prototipadas (login, cadastros de serviços e profissionais) feitas no mesmo padrão visual das Telas 1–4; relatórios básicos (RF07) entregues junto com o balanço; limite de requisições no login e na reserva pública | Deixar RF07 para depois (PB-08 "Desejável") | **A confirmar pela equipe** |
 
 ---
 

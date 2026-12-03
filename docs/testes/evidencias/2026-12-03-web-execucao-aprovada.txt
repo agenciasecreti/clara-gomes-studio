@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 ./apps/web
+
+ ✓ src/__tests__/formatacao.test.ts > formatarMoeda > formata a string da API em reais (pt-BR)
+ ✓ src/__tests__/formatacao.test.ts > formatarMoeda > trata valor ausente ou inválido como zero
+ ✓ src/__tests__/formatacao.test.ts > formatarPercentual > remove casas decimais desnecessárias
+ ✓ src/__tests__/formatacao.test.ts > datas no fuso local > gera YYYY-MM-DD sem converter para UTC
+ ✓ src/__tests__/formatacao.test.ts > datas no fuso local > lê YYYY-MM-DD como data local (sem voltar um dia)
+ ✓ src/__tests__/formatacao.test.ts > datas no fuso local > soma dias atravessando mês e ano
+ ✓ src/__tests__/formatacao.test.ts > datas no fuso local > formata rótulos curtos e longos
+ ✓ src/__tests__/formatacao.test.ts > proximosDias (RN01) > janela de 14 dias corridos a partir de hoje, sem domingos
+ ✓ src/__tests__/formatacao.test.ts > proximosDias (RN01) > se hoje é domingo, começa na segunda
+ ✓ src/__tests__/formatacao.test.ts > WhatsApp > aplica máscara simples e mantém só dígitos
+ ✓ src/__tests__/formatacao.test.ts > WhatsApp > valida DDD + número (10 ou 11 dígitos)
+ ✓ src/__tests__/formatacao.test.ts > outros formatos > formata minutos livres
+ ✓ src/__tests__/formatacao.test.ts > outros formatos > lê valor digitado com vírgula ou ponto
+ ✓ src/__tests__/formatacao.test.ts > montarHorarios (contrato de /profissionais) > gera um horário por dia marcado, com intervalo
+ ✓ src/__tests__/formatacao.test.ts > montarHorarios (contrato de /profissionais) > sem intervalo envia null e ignora domingo (RN01)
+ ✓ src/__tests__/api.test.ts > services/api > "Qualquer profissional": omite profissionalId da URL de disponibilidade
+ ✓ src/__tests__/api.test.ts > services/api > envia profissionalId null no corpo do agendamento
+ ✓ src/__tests__/api.test.ts > services/api > injeta Authorization: Bearer <token> quando há sessão
+ ✓ src/__tests__/api.test.ts > services/api > 401 numa rota admin limpa a sessão e avisa a aplicação
+ ✓ src/__tests__/api.test.ts > services/api > 401 no login (senha errada) não mexe na sessão
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > agrupa os serviços por categoria (optgroup)
+ ✓ src/__tests__/correcoes-integracao.test.tsx > DEF-03 — credenciais de demonstração no login > ficam ocultas quando o ambiente não pede (ex.: aplicação publicada)
+ ✓ src/__tests__/correcoes-integracao.test.tsx > DEF-03 — credenciais de demonstração no login > aparecem só com VITE_MOSTRAR_ACESSO_DEMO=true (ambiente local)
+ ✓ src/__tests__/rotas.test.tsx > Rotas administrativas protegidas > sem token, /admin/agenda redireciona para o login
+ ✓ src/__tests__/correcoes-integracao.test.tsx > DEF-04 — cor da profissional igual em todas as telas > Ana e Juliana têm a mesma cor na agenda e no financeiro
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > lista de datas não contém domingo (RN01)
+ ✓ src/__tests__/rotas.test.tsx > Rotas administrativas protegidas > sem token, /admin/servicos também redireciona para o login
+ ✓ src/__tests__/rotas.test.tsx > Rotas administrativas protegidas > com sessão de ADMIN, mostra a agenda e o menu completo
+ ✓ src/__tests__/rotas.test.tsx > Rotas administrativas protegidas > PROFISSIONAL não acessa Serviços: volta para a agenda e não vê os itens de ADMIN
+ ✓ src/__tests__/Agenda.test.tsx > Tela 3 — Gestão - Agenda (US02) > mostra cartões, bloqueio e horários ociosos
+ ✓ src/__tests__/Financeiro.test.tsx > Tela 4 — Balanço do Dia (US04, RN02) > ADMIN vê o caixa (60%) e os repasses com os números do protótipo
+ ✓ src/__tests__/Financeiro.test.tsx > Tela 4 — Balanço do Dia (US04, RN02) > se os relatórios falharem, o balanço continua visível
+ ✓ src/__tests__/Financeiro.test.tsx > Tela 4 — Balanço do Dia (US04, RN02) > usa o percentual parametrizado vindo da API nos rótulos
+ ✓ src/__tests__/Financeiro.test.tsx > Tela 4 — Balanço do Dia (US04, RN02) > PROFISSIONAL vê só o repasse e não chama a rota de relatórios (só ADMIN)
+ ✓ src/__tests__/Agenda.test.tsx > Tela 3 — Gestão - Agenda (US02) > ADMIN conclui um atendimento com confirmação inline (sem window.confirm)
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > "Confirmar Reserva" só habilita com tudo preenchido e consentimento marcado
+ ✓ src/__tests__/Agenda.test.tsx > Tela 3 — Gestão - Agenda (US02) > ADMIN filtra a agenda por profissional
+ ✓ src/__tests__/Agenda.test.tsx > Tela 3 — Gestão - Agenda (US02) > PROFISSIONAL vê a agenda sem filtro e sem ações de status
+ ✓ src/__tests__/Confirmacao.test.tsx > Tela 2 — Reserva Concluída > exibe o resumo e a mensagem de confirmação recebida da API
+ ✓ src/__tests__/Confirmacao.test.tsx > Tela 2 — Reserva Concluída > sem dados do agendamento, redireciona para o início
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > com "Qualquer profissional" envia profissionalId null (RN04) e vai para a confirmação
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > com profissional escolhido, consulta e envia o id dela (RN04)
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > mostra "Sem horários disponíveis neste dia" quando a API devolve lista vazia
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > 409: avisa que o horário foi ocupado e recarrega os horários (RF04)
+ ✓ src/__tests__/Agendar.test.tsx > Tela 1 — Agendar Horário > 422: mostra a mensagem de erro da API
+
+ Test Files  8 passed (8)
+      Tests  45 passed (45)
+   Start at  16:27:52
+   Duration  2.23s (transform 476ms, setup 562ms, collect 2.84s, tests 2.20s, environment 3.68s, prepare 601ms)
+
