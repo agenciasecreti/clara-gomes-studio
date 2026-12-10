@@ -393,7 +393,8 @@ scripts/               geração de PDF e verificação de contraste
 | [`Manual_do_Usuário.pdf`](Manual_do_Usuário.pdf) | Como usar o sistema, por perfil, com capturas de tela (fonte: [docs/manual](docs/manual/manual-do-usuario.md)) |
 | [`TestCasePlan.md`](TestCasePlan.md) | Plano de testes, casos, execuções e defeitos |
 | [`Registro_de_Utilização_da_IA.pdf`](Registro_de_Utilização_da_IA.pdf) | Registro do uso de IA da Entrega 3 |
-| `Relatório_de_Utilização_de_IA.pdf` | Relatório da Entrega 4 (fonte em [docs/ia/relatorio-uso-ia.md](docs/ia/relatorio-uso-ia.md), ainda em rascunho) |
+| `Relatório_de_Utilização_de_IA.pdf` | Relatório da Entrega 4 (fonte em [docs/ia/relatorio-uso-ia.md](docs/ia/relatorio-uso-ia.md)) |
+| [`Apresentação_Final.pdf`](Apresentação_Final.pdf) | Slides da apresentação final da Entrega 4 |
 | [docs/09-api.md](docs/09-api.md) | Contrato da API REST |
 | [docs/10-design-system.md](docs/10-design-system.md) | Cores, tipografia e componentes |
 
