@@ -108,6 +108,7 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 | CT-28 | Arredondamento da comissão | As duas partes sempre somam o valor total; meio-para-cima | ✅ | `regras.test.ts` › RN02 |
 | CT-29 | Valor de serviço com 3 casas ou negativo | HTTP 400 | ✅ | `administracao.test.ts` |
 | CT-30 | Fuso horário (UTC−3) e virada de dia | 21:30 local continua no mesmo dia local | ✅ | `tempo.test.ts` |
+| CT-31 | Troca da própria senha (issue #12) | Nova senha passa a valer e a antiga dá 401; senha atual errada dá 400 sem derrubar a sessão; nova senha curta ou igual à atual dá 400; sem token dá 401. Na tela **Conta**: confirmação diferente e senha curta não chegam à API, sucesso limpa o formulário, Sair volta ao login | ✅ | `administracao.test.ts` › Troca de senha; `Conta.test.tsx` |
 
 ### 5.3 Roteiro manual em 360 px (CT-09 e CT-17)
 

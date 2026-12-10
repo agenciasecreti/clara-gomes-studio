@@ -4,6 +4,7 @@ import { RotaProtegida } from './components/RotaProtegida';
 import { Agendar } from './pages/Agendar';
 import { Confirmacao } from './pages/Confirmacao';
 import { Agenda } from './pages/admin/Agenda';
+import { Conta } from './pages/admin/Conta';
 import { Financeiro } from './pages/admin/Financeiro';
 import { Login } from './pages/admin/Login';
 import { Profissionais } from './pages/admin/Profissionais';
@@ -24,6 +25,7 @@ export function App() {
           <Route index element={<Navigate to="agenda" replace />} />
           <Route path="agenda" element={<Agenda />} />
           <Route path="financeiro" element={<Financeiro />} />
+          <Route path="conta" element={<Conta />} />
           <Route element={<RotaProtegida papeis={['ADMIN']} />}>
             <Route path="servicos" element={<Servicos />} />
             <Route path="profissionais" element={<Profissionais />} />

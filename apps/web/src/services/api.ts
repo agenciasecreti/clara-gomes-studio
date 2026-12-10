@@ -97,6 +97,11 @@ export async function obterUsuarioAtual(): Promise<Usuario> {
   return data.usuario;
 }
 
+/** Troca a senha do próprio usuário (issue #12). Senha atual errada → 400, sem derrubar a sessão. */
+export async function alterarSenha(senhaAtual: string, novaSenha: string): Promise<void> {
+  await http.patch('/auth/senha', { senhaAtual, novaSenha });
+}
+
 // ---------- Agenda e financeiro ----------
 
 export async function obterAgenda(data: string, profissionalId?: string | null): Promise<Agenda> {
