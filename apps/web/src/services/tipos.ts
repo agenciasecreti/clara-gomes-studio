@@ -134,6 +134,40 @@ export interface Balanco {
   repasses: Repasse[];
 }
 
+// ---------- Caixa por profissional (issue #24) ----------
+
+export interface CaixaProfissional {
+  profissional: { id: string; nome: string; funcao: string; ativo: boolean };
+  totalComissoes: string;
+  totalRetiradas: string;
+  saldo: string;
+}
+
+export type MovimentoCaixa =
+  | { tipo: 'COMISSAO'; data: string; atendimentos: number; valor: string }
+  | {
+      tipo: 'RETIRADA';
+      id: string;
+      data: string;
+      registradaEm: string;
+      valor: string;
+      observacao: string | null;
+      registradaPor: string | null;
+    };
+
+export interface ExtratoCaixa extends CaixaProfissional {
+  movimentos: MovimentoCaixa[];
+}
+
+export interface RetiradaRegistrada {
+  id: string;
+  profissionalId: string;
+  valor: string;
+  observacao: string | null;
+  registradaEm: string;
+  saldo: string;
+}
+
 export interface ResumoRelatorios {
   data: string;
   faturamentoDia: string;

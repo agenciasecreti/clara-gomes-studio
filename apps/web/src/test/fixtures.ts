@@ -1,5 +1,5 @@
 // Dados FICTÍCIOS para testes (LGPD: nunca usar dados reais de clientes).
-import type { AgendamentoCriado, Agenda, Balanco, ServicoPublico, Usuario } from '../services/tipos';
+import type { AgendamentoCriado, Agenda, Balanco, CaixaProfissional, ExtratoCaixa, ServicoPublico, Usuario } from '../services/tipos';
 
 export const servicosPublicos: ServicoPublico[] = [
   { id: 's1', nome: 'Pé e Mão', categoria: 'Unhas', valor: '55.00', duracaoMinutos: 60 },
@@ -90,3 +90,27 @@ export function erroHttp(status: number, erro = 'Erro'): Error {
     response: { status, data: { erro } },
   });
 }
+
+/** Caixa por profissional (issue #24): Ana acumulou R$ 100,00 e já recebeu R$ 50,00. */
+export const caixasExemplo: CaixaProfissional[] = [
+  { profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure', ativo: true }, totalComissoes: '100.00', totalRetiradas: '50.00', saldo: '50.00' },
+  { profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética', ativo: true }, totalComissoes: '26.00', totalRetiradas: '0.00', saldo: '26.00' },
+  { profissional: { id: 'p3', nome: 'Beatriz', funcao: 'Manicure', ativo: true }, totalComissoes: '0.00', totalRetiradas: '0.00', saldo: '0.00' },
+];
+
+export const extratoAna: ExtratoCaixa = {
+  ...caixasExemplo[0],
+  movimentos: [
+    {
+      tipo: 'RETIRADA',
+      id: 'r1',
+      data: '2026-12-05',
+      registradaEm: '2026-12-05T21:00:00.000Z',
+      valor: '50.00',
+      observacao: 'Pix parcial',
+      registradaPor: 'Clara',
+    },
+    { tipo: 'COMISSAO', data: '2026-12-05', atendimentos: 2, valor: '44.00' },
+    { tipo: 'COMISSAO', data: '2026-12-04', atendimentos: 3, valor: '56.00' },
+  ],
+};

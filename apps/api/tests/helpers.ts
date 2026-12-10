@@ -16,6 +16,7 @@ export function proximaData(diaSemanaDesejado: number, minimoDeDias = 7): string
 }
 
 export async function limparBanco() {
+  await prisma.retirada.deleteMany();
   await prisma.notificacao.deleteMany();
   await prisma.agendamento.deleteMany();
   await prisma.cliente.deleteMany();
