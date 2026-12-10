@@ -10,7 +10,7 @@
 >
 > A matéria-prima é o [Registro de Utilização da IA](registro-uso-ia.md) da Entrega 3, já entregue e mantido sem alterações, mais as entradas da [seção 9](#9-registro-complementar-após-a-entrega-3), que cobrem o trabalho posterior à E3. Os prompts entre aspas são reproduzidos literalmente.
 >
-> PDF: `npm run docs:pdf -- docs/ia/relatorio-uso-ia.md "Relatório_de_Utilização_de_IA.pdf"`.
+> PDF: `npm run docs:pdf -- docs/ia/relatorio-uso-ia.md "Relatório_de_Utilização_de_IA.pdf"`. O PDF da raiz deve ser **gerado de novo** depois que a equipe completar os trechos marcados.
 
 ## 1. Introdução
 
@@ -33,7 +33,9 @@
 | E4 | **Conector do Railway** (MCP) | O agente criou e configurou o projeto, os serviços e as variáveis, e leu logs de build e de execução |
 | E4 | **GitHub CLI** (`gh api`) | Abertura de issues e PRs |
 | E4 | **Playwright** e **MySQL local** no contêiner | Conferência visual em 360 px e suíte de integração da API |
-| E4 | **[a completar pela equipe]** | Slides e manual do usuário |
+| E4 | **Playwright** com o seed fictício | 15 capturas em 360 px para o Manual do Usuário ([9.11](#911-10122026-manual-do-usuário-e-readme-issues-16-e-17)) |
+| E4 | **Navegador embutido do app Claude** no computador de Felipe | Smoke test na URL pública, que o contêiner não alcança ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)) |
+| E4 | **Claude (tipo Slides dos Artifacts)** | Primeira versão dos slides da apresentação final, revisada pela equipe **[a completar pela equipe: ajustes feitos nos slides]** |
 
 ## 3. Principais contribuições
 
@@ -41,6 +43,8 @@
 - **Diagnóstico de defeito visual sem acesso ao navegador do usuário:** a partir de uma captura de tela, a IA localizou a causa na ordem das classes no CSS gerado, e não no HTML ([9.2](#92-10122026-botão-sim-confirmar-sem-texto-issue-2)).
 - **Teste antes da correção** em todas as issues da E4: cada teste novo reprovou o código antigo antes da mudança.
 - **Segurança proativa:** a IA apontou que as senhas de demonstração continuavam válidas na URL pública e propôs opções. Daí nasceu a tela de troca de senha ([9.6](#96-10122026-troca-da-própria-senha-issue-12)).
+- **Concorrência verificada por teste de mutação:** no caixa por profissional, a IA removeu de propósito a trava `FOR UPDATE` e mostrou que o teste de duas retiradas simultâneas reprovava; com a trava, passava ([9.9](#99-10122026-caixa-por-profissional-issue-24)).
+- **Documentação que revela defeitos:** ao escrever o Manual do Usuário conferindo cada frase no código, a IA encontrou cinco problemas reais, como feriados cadastrados só para 2026 ([9.11](#911-10122026-manual-do-usuário-e-readme-issues-16-e-17)).
 - **[a completar pela equipe: estimativa de tempo economizado, se houver]**
 
 ## 4. Dificuldades
@@ -54,7 +58,8 @@
 - **Ambiente do agente com restrições de rede:**
   - a API GraphQL do GitHub e o acesso direto às URLs publicadas foram bloqueados pelo proxy da sessão;
   - a IA contornou com a API REST do GitHub e com os logs e o health check do Railway;
-  - o **teste de fumaça na URL pública não pôde ser feito pela IA** e fica com a equipe.
+  - o teste de fumaça na URL pública só foi possível depois, pelo navegador embutido do app Claude no computador de Felipe, e mesmo assim só a parte que não grava dados ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)).
+- **Trabalho em paralelo:** com várias conversas do agente abertas ao mesmo tempo (manual, README, caixa), dois PRs passaram a editar o mesmo checklist do `docs/08`. A IA teve de empilhar um PR sobre o outro e evitar arquivos compartilhados nos seguintes.
 - **[a completar pela equipe: dificuldades das E1–E3 na visão dos integrantes]**
 
 ## 5. Limitações
@@ -72,7 +77,10 @@
 | Trava do seed em produção | A trava escrita pela equipe na E3 (`SEED_FORCAR`) **barrou** o seed da IA | A IA não removeu a trava: liberou só naquela execução e reverteu a configuração |
 | Fluxo de trabalho | Felipe instituiu "issue antes de alterar" | Rastreabilidade de cada mudança (issue → PR → teste) |
 | Senhas de demonstração | Felipe escolheu a tela de troca de senha entre as opções da IA | Funcionalidade nova (#12) |
-| Revisão e merge | Todos os PRs da E4 aguardam revisão e merge da equipe | **[a completar pela equipe: o que foi alterado na revisão]** |
+| Caixa por profissional | Felipe aprovou o desenho (saldo acumulado, retiradas, nunca negativo) antes da implementação | A IA não decidiu sozinha uma regra financeira nova |
+| Detalhe do balanço | Felipe pediu o detalhe e o link do extrato; a IA escolheu guardar os filtros na URL | Escolha de interface aberta para revisão |
+| Smoke test | A IA não gravou dados nem digitou senhas em produção | Os fluxos com gravação ficaram para a equipe ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)) |
+| Revisão e merge | Todos os PRs da E4 passam por revisão e merge da equipe | **[a completar pela equipe: o que foi alterado na revisão]** |
 
 Casos da E3: [Registro, seções 2 e 3](registro-uso-ia.md#2-exemplos-relevantes).
 
@@ -207,7 +215,67 @@ Entradas no modelo do [docs/07 §7](../07-plano-entrega-3.md#7-registro-de-utili
 - **Decisão técnica:** PR #13, `e7aafa7`, empilhado sobre o PR #5.
 - **Competências:** identificar vulnerabilidade; analisar e validar; decompor (API → tela → navegação).
 
-### 9.7 Erros e riscos encontrados após a E3
+### 9.7 [10/12/2026] Mostrar/ocultar senha na tela Minha conta (issue #20)
+
+- **Ferramenta:** Claude Code, Vitest e Playwright.
+- **Objetivo:** reutilizar o botão de mostrar senha do login nos três campos da tela Minha conta.
+- **Resposta (resumo):** o componente `CampoSenha` ganhou a prop `nomeDoCampo`, e os botões passaram a se chamar "Mostrar senha atual", "Mostrar nova senha" e "Mostrar confirmação da senha". O teste novo falhou antes da mudança; suíte web 57/57.
+- **Análise crítica:** a IA preferiu nomes distintos a um rótulo genérico repetido, porque um leitor de tela listaria três botões "Mostrar senha" iguais.
+- **Intervenção humana:** Felipe revisou e fez o merge.
+- **Decisão técnica:** PR #23.
+
+### 9.8 [10/12/2026] Rascunho deste relatório (issue #14)
+
+- **Ferramenta:** Claude Code.
+- **Objetivo:** montar a estrutura do docs/08 §5 a partir do Registro da E3 e do histórico do repositório.
+- **Análise crítica:** a IA marcou como **[a completar pela equipe]** tudo o que não estava no repositório (fases E1 e E2, opinião dos integrantes), em vez de inventar.
+- **Decisão técnica:** PR #15.
+
+### 9.9 [10/12/2026] Caixa por profissional (issue #24)
+
+- **Ferramenta:** Claude Code, Vitest/Supertest com MySQL local e Playwright.
+- **Objetivo:** mostrar quanto cada profissional tem a receber no total e registrar os pagamentos (retiradas).
+- **Prompt / contexto:** Felipe pediu o caixa individual; a IA propôs o desenho e Felipe aprovou antes da implementação.
+- **Resposta (resumo):**
+  - tabela `retiradas`; saldo = comissões dos atendimentos concluídos − retiradas, calculado por agregação (como na L06);
+  - saldo **nunca negativo**: barrado na tela e recusado pela API (409);
+  - trava `SELECT ... FOR UPDATE` por profissional, o mesmo padrão da L11;
+  - abas "Caixa dos profissionais" (ADMIN) e "Meu caixa" (PROFISSIONAL);
+  - CT-32 a CT-36; API 92/92 e web 66/66.
+- **Análise crítica:** para provar que a trava era necessária, a IA rodou o CT-35 **sem** ela: duas retiradas simultâneas de R$ 15 com saldo de R$ 22 passaram as duas, e o teste reprovou 3 de 3 vezes.
+- **Intervenção humana:** desenho aprovado por Felipe; revisão e merge pela equipe.
+- **Decisão técnica:** ampliação da L06 no Registro de decisões; PR #25.
+
+### 9.10 [10/12/2026] Detalhe do Balanço do Dia (issue #26)
+
+- **Ferramenta:** Claude Code, Vitest e Playwright.
+- **Objetivo:** ver quais atendimentos compõem o repasse de cada profissional no dia, e chegar a eles a partir do extrato do caixa.
+- **Resposta (resumo):** a resposta de `GET /financeiro/balanco` ganhou os itens do dia; na tela, tocar no profissional abre a lista, e o extrato tem um link para o dia filtrado. CT-37 e CT-38; API 93/93 e web 69/69.
+- **Análise crítica:** a IA manteve a regra de LGPD da agenda: aparece só o nome do cliente, nunca o WhatsApp, e o teste confere isso. Guardar os filtros na URL foi decisão da IA, aberta para revisão.
+- **Decisão técnica:** PR #27.
+
+### 9.11 [10/12/2026] Manual do Usuário e README (issues #16 e #17)
+
+- **Ferramenta:** Claude Code e Playwright.
+- **Objetivo:** produzir dois artefatos obrigatórios da E4: o `Manual_do_Usuário.pdf` e o `README.md` como Documentação Técnica.
+- **Resposta (resumo):**
+  - Manual por perfil (cliente, proprietária, profissional) com 15 capturas em 360 px e perguntas frequentes;
+  - README nas 12 seções do docs/08 §3, com cada variável de ambiente conferida no código.
+- **Análise crítica:**
+  - O script de PDF transformava as imagens em links do GitHub, e elas saíam quebradas. A IA percebeu ao conferir o PDF e corrigiu o script.
+  - Ao conferir cada frase no código, a IA encontrou cinco problemas que **não** corrigiu, por estarem fora do escopo: feriados só de 2026 no seed, falta de tela para bloqueios avulsos, profissional nova sem login, redirecionamento para a tela Conta no login seguinte e um checkbox fora do design system.
+- **Intervenção humana:** revisão e merge pela equipe; decidir quais achados viram issues.
+- **Decisão técnica:** PRs #18 e #19.
+
+### 9.12 [10/12/2026] Smoke test na URL pública (issue #30)
+
+- **Ferramenta:** Claude Code com o navegador embutido do app Claude no computador de Felipe.
+- **Prompt:** "vamos finalizar a entrega do projeto para a aula com base no que diz o documento de entrega da fase 4".
+- **Resposta (resumo):** a IA comparou o enunciado com o repositório e identificou o smoke test como pendência. Executou 10 verificações sem gravar dados (saúde, CORS, 360 px, RN01, RN04, consentimento, 401 e 404), todas aprovadas, e registrou em `docs/testes/smoke-test-entrega-4.md`.
+- **Análise crítica:** a IA **não** fez agendamentos nem login em produção. Gravar dados no ambiente de avaliação e digitar senhas de produção são passos que cabem à equipe, e ficaram listados como roteiro de ensaio da demonstração.
+- **Decisão técnica:** PR #31.
+
+### 9.13 Erros e riscos encontrados após a E3
 
 Continuação da [tabela 3 do Registro](registro-uso-ia.md#3-erros-inconsistências-e-vulnerabilidades-encontrados).
 
@@ -217,3 +285,7 @@ Continuação da [tabela 3 do Registro](registro-uso-ia.md#3-erros-inconsistênc
 | 15 | Interface da E3 | Botão "Sim, confirmar" com texto branco sobre fundo branco | Relato de Felipe com captura | Uma classe de fundo por botão (#2) |
 | 16 | Implantação | Senhas de demonstração válidas na URL pública | Análise da IA após o deploy | Tela de troca de senha (#12); troca em produção pendente |
 | 17 | Operação do agente | Commit em branch temporário errado | Conferência do próprio agente | Trabalho movido para o branch certo |
+| 18 | Script de PDF (E3) | Imagens do manual saíam quebradas no PDF | Conferência do PDF pela IA | Imagens relativas passam a usar o arquivo local (PR #18) |
+| 19 | Seed (E3) | Feriados cadastrados só para 2026 | Revisão do código ao escrever o manual | Pendente: decidir com a equipe |
+| 20 | Tela Conta (#12) | Depois de Sair pela tela Conta, o login seguinte abre a tela Conta, mesmo com outro usuário | Revisão do código ao escrever o manual | Pendente: decidir com a equipe |
+| 21 | Caixa (#24) | Sem a trava `FOR UPDATE`, duas retiradas simultâneas deixariam o saldo negativo | Teste de mutação do CT-35 | Trava mantida e coberta por teste |
