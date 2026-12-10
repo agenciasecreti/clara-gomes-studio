@@ -87,7 +87,16 @@ O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) �
 ## Git
 
 - O enunciado pede **commits diários** que comprovem a evolução. A convenção de branches e commits está proposta em [`docs/07` §5](docs/07-plano-entrega-3.md#5-versionamento-evidência-de-histórico-de-desenvolvimento).
-- **Só faça commit ou push quando for pedido.**
+- **Só faça commit ou push quando for pedido.** Exceção: quando a tarefa segue o fluxo de issue descrito abaixo, o pedido de resolver a issue já autoriza o commit, o push e o PR.
+
+### Fluxo obrigatório: issue antes de qualquer alteração (Felipe, 2026-12-10)
+
+Toda alteração (código, documentação ou configuração) segue esta ordem:
+
+1. **Issue primeiro:** registre a issue no GitHub **antes** de mexer em qualquer arquivo, com descrição, passos para reproduzir (no caso de defeito), causa (se já conhecida) e critério de aceite. Use os labels `bug`, `enhancement`, `documentation` ou `accessibility`.
+2. **Branch** a partir da `main`, no formato `<tipo>/<nº da issue>-<assunto>`, por exemplo `fix/2-botao-confirmar-sem-texto`. Os tipos são os do [`docs/07` §5](docs/07-plano-entrega-3.md#5-versionamento-evidência-de-histórico-de-desenvolvimento).
+3. **Solução:** se houver código, escreva primeiro um teste que reproduza o problema e falhe; depois corrija. Antes do commit, a suíte e o typecheck devem passar, e mudanças de interface devem ser verificadas em 360 px.
+4. **Commit e PR:** commit em Conventional Commits, em português, com `Closes #N`; PR para a `main` descrevendo o que mudou, como foi testado e como a IA foi usada. O merge fica com a equipe, depois da revisão do colega.
 
 ## Registro de uso de IA (exigência da Entrega 3)
 
