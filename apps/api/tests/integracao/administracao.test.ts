@@ -218,3 +218,36 @@ describe('US02 — agenda do dia', () => {
     expect(agendamentos[0].cliente.whatsapp).toBeUndefined();
   });
 });
+
+describe('Troca de senha pelo próprio usuário (issue #12)', () => {
+  const trocar = (token: string | null, corpo: object) => {
+    const r = request(app).patch('/api/auth/senha');
+    if (token) r.set('Authorization', `Bearer ${token}`);
+    return r.send(corpo);
+  };
+  const login = (email: string, senha: string) => request(app).post('/api/auth/login').send({ email, senha });
+
+  it('troca a senha: a nova passa a valer e a antiga deixa de valer', async () => {
+    const r = await trocar(ana, { senhaAtual: 'senha-teste', novaSenha: 'nova-senha-123' });
+    expect(r.status).toBe(204);
+    expect((await login('ana@teste.local', 'nova-senha-123')).status).toBe(200);
+    expect((await login('ana@teste.local', 'senha-teste')).status).toBe(401);
+  });
+
+  it('senha atual errada responde 400 (não 401, que encerraria a sessão no front) e não troca', async () => {
+    const r = await trocar(admin, { senhaAtual: 'errada', novaSenha: 'nova-senha-123' });
+    expect(r.status).toBe(400);
+    expect(r.body.erro).toBe('Senha atual incorreta');
+    expect((await login('admin@teste.local', 'senha-teste')).status).toBe(200);
+  });
+
+  it('nova senha com menos de 8 caracteres ou igual à atual é recusada (400)', async () => {
+    expect((await trocar(admin, { senhaAtual: 'senha-teste', novaSenha: 'curta' })).status).toBe(400);
+    expect((await trocar(admin, { senhaAtual: 'senha-teste', novaSenha: 'senha-teste' })).status).toBe(400);
+    expect((await login('admin@teste.local', 'senha-teste')).status).toBe(200);
+  });
+
+  it('sem token responde 401', async () => {
+    expect((await trocar(null, { senhaAtual: 'senha-teste', novaSenha: 'nova-senha-123' })).status).toBe(401);
+  });
+});

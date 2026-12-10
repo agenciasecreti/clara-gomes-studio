@@ -31,10 +31,11 @@ describe('Rotas administrativas protegidas', () => {
     renderizarApp('/admin/agenda');
     expect(await screen.findByRole('heading', { name: 'Gestão - Agenda' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Navegação do painel' });
-    for (const item of ['Agenda', 'Financeiro', 'Serviços', 'Profissionais']) {
+    for (const item of ['Agenda', 'Financeiro', 'Serviços', 'Profissionais', 'Conta']) {
       expect(within(menu).getByRole('link', { name: item })).toBeInTheDocument();
     }
-    expect(within(menu).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    // Issue #12: Sair saiu da barra (limite de 5 itens em 360 px) e foi para a tela Conta.
+    expect(within(menu).queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
   });
 
   // Issue #4: ícone acima do rótulo em cada item; ícone decorativo, nome acessível segue sendo o texto.
@@ -43,10 +44,7 @@ describe('Rotas administrativas protegidas', () => {
     renderizarApp('/admin/agenda');
     await screen.findByRole('heading', { name: 'Gestão - Agenda' });
     const menu = screen.getByRole('navigation', { name: 'Navegação do painel' });
-    const itens = [
-      ...['Agenda', 'Financeiro', 'Serviços', 'Profissionais'].map((n) => within(menu).getByRole('link', { name: n })),
-      within(menu).getByRole('button', { name: 'Sair' }),
-    ];
+    const itens = ['Agenda', 'Financeiro', 'Serviços', 'Profissionais', 'Conta'].map((n) => within(menu).getByRole('link', { name: n }));
     for (const item of itens) {
       const svg = item.querySelector('svg');
       expect(svg).not.toBeNull();

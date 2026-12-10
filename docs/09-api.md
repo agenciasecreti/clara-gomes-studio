@@ -47,6 +47,14 @@ Domingo, feriado ou dia passado → `horarios: []`.
 ### `GET /auth/me`
 Header `Authorization: Bearer <token>` → `{ "usuario": { ... } }`.
 
+### `PATCH /auth/senha`
+Troca a senha do **próprio** usuário logado (ADMIN ou PROFISSIONAL). Issue #12.
+Header `Authorization: Bearer <token>` · `{ "senhaAtual": "...", "novaSenha": "..." }` → `204` sem corpo.
+- `400` senha atual incorreta (`"Senha atual incorreta"`), nova senha com menos de 8 ou mais de 72 caracteres, ou igual à atual. A senha atual errada devolve **400, não 401**, para o front não encerrar a sessão de quem só errou a digitação.
+- `401` sem token ou usuário inativo.
+- `429` mais de 10 tentativas em 15 minutos pelo mesmo IP.
+- O token em uso continua válido até expirar (`JWT_EXPIRES_IN`).
+
 ## Área administrativa (header `Authorization: Bearer <token>`)
 
 | Rota | Papel | Descrição |

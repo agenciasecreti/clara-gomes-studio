@@ -18,10 +18,21 @@ const limiteLogin = rateLimit({
   message: { erro: 'Muitas tentativas de login. Tente novamente em alguns minutos.' },
 });
 
+/** Mesmo limite para a troca de senha: evita tentativa e erro da senha atual (issue #12). */
+const limiteTrocaSenha = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => emTeste,
+  message: { erro: 'Muitas tentativas de troca de senha. Tente novamente em alguns minutos.' },
+});
+
 export const rotas = Router();
 
 rotas.use('/publico', publicoRouter);
 rotas.use('/auth/login', limiteLogin);
+rotas.use('/auth/senha', limiteTrocaSenha);
 rotas.use('/auth', authRouter);
 rotas.use('/servicos', servicosRouter);
 rotas.use('/profissionais', profissionaisRouter);

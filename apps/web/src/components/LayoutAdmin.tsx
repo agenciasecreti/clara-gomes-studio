@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Icone, type NomeIcone } from './Icone';
 
@@ -7,8 +7,7 @@ const itemBase =
 
 /** Estrutura das telas admin: conteúdo + barra de navegação inferior fixa (mobile). */
 export function LayoutAdmin() {
-  const { usuario, ehAdmin, sair } = useAuth();
-  const navegar = useNavigate();
+  const { ehAdmin } = useAuth();
 
   const links: { para: string; rotulo: string; icone: NomeIcone }[] = [
     { para: '/admin/agenda', rotulo: 'Agenda', icone: 'agenda' },
@@ -19,12 +18,9 @@ export function LayoutAdmin() {
           { para: '/admin/profissionais', rotulo: 'Profissionais', icone: 'profissionais' as const },
         ]
       : []),
+    // Issue #12: "Sair" virou "Conta" (troca de senha + Sair) para a barra não passar de 5 itens em 360 px.
+    { para: '/admin/conta', rotulo: 'Conta', icone: 'conta' },
   ];
-
-  function aoSair() {
-    sair();
-    navegar('/admin/login', { replace: true });
-  }
 
   return (
     <div className="min-h-screen bg-creme-50 pb-24">
@@ -41,10 +37,6 @@ export function LayoutAdmin() {
               {l.rotulo}
             </NavLink>
           ))}
-          <button type="button" onClick={aoSair} className={`${itemBase} hover:bg-grafite-700/60 hover:text-creme`} title={usuario ? `Sair (${usuario.nome})` : 'Sair'}>
-            <Icone nome="sair" />
-            Sair
-          </button>
         </div>
       </nav>
     </div>
