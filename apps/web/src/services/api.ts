@@ -6,19 +6,23 @@ import type {
   AgendamentoCriado,
   Balanco,
   Bloqueio,
+  CaixaProfissional,
   DadosBloqueio,
   DadosProfissional,
   DadosServico,
   Disponibilidade,
+  FormaPagamento,
   NovoAgendamento,
   NovoStatus,
   Profissional,
   ProfissionalPublico,
   RespostaLogin,
   ResumoRelatorios,
+  Saque,
   Servico,
   ServicoPublico,
   Usuario,
+  VisaoGeralCaixa,
 } from './tipos';
 
 export const http = axios.create({
@@ -117,6 +121,46 @@ export async function obterBalanco(data: string): Promise<Balanco> {
 
 export async function obterResumoRelatorios(data: string): Promise<ResumoRelatorios> {
   const resposta = await http.get<ResumoRelatorios>('/relatorios/resumo', { params: { data } });
+  return resposta.data;
+}
+
+// ---------- Caixa do profissional (L28) ----------
+
+export async function obterVisaoGeralCaixa(): Promise<VisaoGeralCaixa> {
+  const resposta = await http.get<VisaoGeralCaixa>('/caixa');
+  return resposta.data;
+}
+
+export async function obterCaixaProfissional(profissionalId: string): Promise<CaixaProfissional> {
+  const resposta = await http.get<CaixaProfissional>(`/caixa/profissionais/${encodeURIComponent(profissionalId)}`);
+  return resposta.data;
+}
+
+export async function solicitarSaque(valor: number, observacao?: string): Promise<Saque> {
+  const resposta = await http.post<Saque>('/caixa/saques', { valor, observacao: observacao || undefined });
+  return resposta.data;
+}
+
+export async function cancelarSaque(id: string): Promise<Saque> {
+  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/cancelar`);
+  return resposta.data;
+}
+
+export async function pagarSaque(id: string, forma: FormaPagamento, observacao?: string): Promise<Saque> {
+  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/pagar`, { forma, observacao: observacao || undefined });
+  return resposta.data;
+}
+
+export async function recusarSaque(id: string, motivo: string): Promise<Saque> {
+  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/recusar`, { motivo });
+  return resposta.data;
+}
+
+export async function repassarSaldo(profissionalId: string, forma: FormaPagamento, observacao?: string): Promise<Saque> {
+  const resposta = await http.post<Saque>(`/caixa/profissionais/${encodeURIComponent(profissionalId)}/repassar`, {
+    forma,
+    observacao: observacao || undefined,
+  });
   return resposta.data;
 }
 

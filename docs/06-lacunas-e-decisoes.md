@@ -41,6 +41,7 @@
 | [L25](#l25--mysql2-dispensável-com-prisma) | `mysql2` dispensável com Prisma | Baixo | E3-início |
 | [L26](#l26--hospedagem-da-entrega-4) | Hospedagem da Entrega 4 | Alto | E4 (avaliar já na E3) |
 | [L27](#l27--geração-dos-pdfs-exigidos) | Geração dos PDFs exigidos | Médio | E3 |
+| [L28](#l28--caixa-individual-do-profissional) | Caixa individual do profissional (saldo e saques) | Médio | E4 |
 
 ---
 
@@ -236,6 +237,23 @@ clara-gomes-studio/
 - **Onde aparece:** `Registro_de_Utilização_da_IA.pdf` (E3), `Manual_do_Usuário.pdf` e `Relatório_de_Utilização_de_IA.pdf` (E4).
 - **Proposta:** manter a **fonte em Markdown** no repositório (`docs/ia/`, `docs/manual/`) e gerar os PDFs por script (ex.: `md-to-pdf` via `npm run docs:pdf`, ou `pandoc`), com os nomes de arquivo exatamente como pedidos nos enunciados. Facilita revisão por diff e atualização contínua.
 
+### L28 — Caixa individual do profissional
+
+- **Onde aparece:** pedido de Felipe em 10/12/2026, depois da E3. A US04 e a RN02 só pedem o **montante a repassar** no balanço do dia, e a tela Financeiro não mostra quanto cada profissional tem a receber no acumulado nem o que já foi pago.
+- **Decisão (issue #28):**
+  - **Saldo** = Σ `comissao_prof` de todos os agendamentos `CONCLUIDO` − Σ saques `PAGO`, calculado por agregação, como no L06, sem tabela de lançamentos. Como `CONCLUIDO` é um status final, cada crédito é imutável.
+  - **Disponível** = saldo − saques `SOLICITADO`. O crédito fica disponível assim que o atendimento é concluído, e o cálculo conta os atendimentos desde sempre.
+  - Nova tabela `saques` com `valor DECIMAL(10,2)`, status `SOLICITADO` → `PAGO` / `RECUSADO` / `CANCELADO`, forma Pix ou dinheiro, observação ou motivo, além de quem decidiu e quando.
+  - O profissional pede qualquer valor até o disponível. O saque pode ser parcial e não tem valor mínimo. O profissional pode cancelar o pedido enquanto ele está em análise.
+  - A ADMIN aprova em **uma etapa** ("pago", porque o dinheiro sai fora do sistema) ou recusa informando o motivo.
+  - **Por período:** "Repassar saldo" (ADMIN) grava um saque já `PAGO` com todo o disponível. Não há rotina automática.
+  - **Concorrência:** a solução segue o mesmo padrão do L11 (`SELECT ... FOR UPDATE` na linha do profissional e recálculo do disponível na transação). Uma decisão só se aplica a pedido ainda `SOLICITADO`; se o pedido já foi decidido, a resposta é 409.
+- **Alternativas descartadas:**
+  - Disponibilizar o crédito só no dia seguinte.
+  - Saque apenas do saldo total.
+  - Aprovação em duas etapas (aprovado e depois pago).
+  - Livro-razão com um lançamento por atendimento, que duplicaria `comissao_prof`.
+
 ---
 
 ## Proposta consolidada de modelo de dados revisado
@@ -346,6 +364,7 @@ Preencher conforme as decisões forem tomadas. Cada linha é evidência de **dec
 | 2026-12-03 | L06, L09, L11, L13, L14, L15, L16, L19, L24, L25 | Propostas deste documento **adotadas por padrão** para viabilizar a Entrega 3 (agregação no balanço; tabela `notificacoes`; lock por profissional + verificação de intervalo; valor líquido = `valor_final`; desempate por `ordem`; grade de 30 min com fuso fixo UTC−3; campo Nome; consentimento; dependências complementares; sem `mysql2`) | — | **A confirmar pela equipe** |
 | 2026-12-03 | L20, L21, L22, L27 | Telas não prototipadas (login, cadastros de serviços e profissionais) feitas no mesmo padrão visual das Telas 1–4; relatórios básicos (RF07) entregues junto com o balanço; limite de requisições no login e na reserva pública; PDFs gerados do Markdown pelo script `scripts/gerar-pdf.mjs` | Deixar RF07 para depois (PB-08 "Desejável") | **A confirmar pela equipe** |
 | 2026-12-03 | Identidade visual (desvio do protótipo da E2, [doc 05](05-prototipos-interface.md#identidade-visual-observada)) | Design system derivado da **logo oficial** do studio ([doc 10](10-design-system.md)): tokens `marca` (rosé), `grafite` e `creme` com contraste WCAG AA medido (`scripts/verificar-contraste.mjs`); neutros `stone`; títulos em Cormorant Garamond hospedada pelo app (`@fontsource`). Vale para todas as telas e substitui o "mesmo padrão visual das Telas 1–4" da linha L20 | Manter o azul-marinho do protótipo; usar o rosé da logo `#AA686A` direto no botão (4,29:1, reprova AA); paleta e fonte script genéricas sugeridas por ferramenta de UI; Google Fonts (envia IP do cliente a terceiros) | Felipe (aprovado) |
+| 2026-12-10 | L28 | Caixa individual do profissional: saldo por agregação (comissões dos concluídos − saques pagos), contando desde sempre e disponível na conclusão; saque parcial sem mínimo; aprovação em uma etapa ("pago") ou recusa com motivo; "Repassar saldo" para fechamento por período; lock por profissional | Crédito disponível só no dia seguinte; saque só do total; aprovação em duas etapas; tabela de lançamentos | Felipe (aprovado) |
 
 ---
 

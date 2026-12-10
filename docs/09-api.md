@@ -94,6 +94,20 @@ Só entram agendamentos `CONCLUIDO` do dia.
 ```
 `servicosMaisVendidos` considera os agendamentos concluídos nos 30 dias até `data`.
 
+### Caixa do profissional (L28)
+
+| Método e rota | Quem | Corpo | Resposta |
+|---|---|---|---|
+| `GET /caixa` | ADMIN | — | `{ profissionais: [{ profissional, totalCreditos, totalPago, saldo, emAberto, disponivel }], pendentes: [Saque] }` |
+| `GET /caixa/profissionais/:id` | ADMIN ou o próprio profissional | — | totais acima + `profissional` + `extrato` (até 30 itens, mais recentes primeiro) |
+| `POST /caixa/saques` | profissional (do próprio caixa) | `{ "valor": 30, "observacao"?: "..." }` | `201` Saque `SOLICITADO`; `422` se passar do disponível |
+| `POST /caixa/saques/:id/cancelar` | o próprio profissional | — | Saque `CANCELADO` |
+| `POST /caixa/saques/:id/pagar` | ADMIN | `{ "forma": "PIX" \| "DINHEIRO", "observacao"?: "..." }` | Saque `PAGO` |
+| `POST /caixa/saques/:id/recusar` | ADMIN | `{ "motivo": "..." }` | Saque `RECUSADO` (motivo em `observacao`) |
+| `POST /caixa/profissionais/:id/repassar` | ADMIN | `{ "forma": ..., "observacao"?: ... }` | `201` Saque `PAGO` com todo o disponível; `422` se não houver saldo |
+
+Saque: `{ id, profissional: { id, nome, funcao }, valor: "30.00", status, forma, observacao, solicitadoEm, decididoEm, decididoPor: { id, nome } | null }`. Item do extrato: `{ tipo: "CREDITO", id, data, descricao, valor, valorServico }` ou `{ tipo: "SAQUE", data, ...Saque }`. Decidir um pedido que já não está `SOLICITADO` responde `409`. `saldo = totalCreditos − totalPago`; `disponivel = saldo − emAberto`.
+
 ### Serviços — corpo de `POST`/`PUT`
 ```json
 { "nome": "Pé e Mão", "categoria": "Unhas", "valor": 55, "duracaoMinutos": 60, "ativo": true }

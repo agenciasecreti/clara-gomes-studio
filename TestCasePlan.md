@@ -124,6 +124,20 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 | 7 | Serviços | Abrir o catálogo | Lista e formulário sem rolagem horizontal | 360 | ✅ | [05-servicos](docs/testes/evidencias/ct-17-360px-05-servicos.png) |
 | 8 | Profissionais | Abrir o cadastro | Lista e formulário sem rolagem horizontal | 360 | ✅ | — |
 
+### 5.4 Caixa individual do profissional (L28, issue #28)
+
+| ID | Requisito | Cenário | Resultado esperado | Status | Teste |
+|---|---|---|---|---|---|
+| CT-31 | L28 / RN02 | Ana com 2 Pé e Mão concluídos, 1 pendente e 1 cancelado; Beatriz com 1 concluído | Saldo da Ana R$ 44,00 (só concluídos); Beatriz R$ 22,00; Juliana R$ 0,00; extrato com os 2 créditos | ⏳ CI | `caixa.test.ts` › CT-31 |
+| CT-32 | L28 | Saldo R$ 44,00; pedido de R$ 30,00 e depois de R$ 14,01 | 1º aceito (disponível cai para R$ 14,00); 2º recusado com HTTP 422; pedido de R$ 14,00 aceito | ⏳ CI | `caixa.test.ts` › CT-32 |
+| CT-33 | L28 / L11 | 4 pedidos **simultâneos** de R$ 30,00 com saldo de R$ 44,00 | Status `[201, 422, 422, 422]` e 1 saque no banco (lock por profissional) | ⏳ CI | `caixa.test.ts` › CT-33 |
+| CT-34 | L28 | Pagar, recusar e cancelar pedidos | Pago baixa o saldo; recusado e cancelado devolvem ao disponível; decidir de novo responde 409 | ⏳ CI | `caixa.test.ts` › CT-34 |
+| CT-35 | L28 | "Repassar saldo" com R$ 4,00 em análise | Saque PAGO de R$ 40,00 (todo o disponível); repetir sem saldo responde 422 | ⏳ CI | `caixa.test.ts` › CT-35 |
+| CT-36 | L28 / L01 | Ana tenta ver o caixa da Beatriz, a visão geral e pagar/recusar/repassar; ADMIN tenta pedir saque | HTTP 403 em todos; sem token 401 | ⏳ CI | `caixa.test.ts` › CT-36 |
+| CT-37 | L28 / RNF01 | Aba Caixa em 360 px (profissional e ADMIN com o pagamento aberto) | Sem rolagem horizontal; ações com 44 px | ✅ `scrollWidth = 360` nas 4 telas, com a API simulada | [profissional](docs/testes/evidencias/ct-37-360px-caixa-profissional.png), [admin](docs/testes/evidencias/ct-37-360px-caixa-admin.png); `Caixa.test.tsx` (7 testes de componente) |
+
+Validações complementares (valor zero, negativo ou com 3 casas; forma de pagamento inválida; recusa sem motivo; ids inexistentes) estão no último teste de `caixa.test.ts`.
+
 ## 6. Registro de execução
 
 | # | Data | Versão (commit) | Executado por | Escopo | Resultado | Evidência |
@@ -134,6 +148,7 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 | 3 | 03/12/2026 | `0c8db40` | Claude Code (execução automatizada; a revisar pela equipe) | Web — componentes (entrega do agente da interface) | 42 de 42 aprovados, com API simulada | — |
 | 4 | 03/12/2026 | `842f29c` | Claude Code (execução automatizada; a revisar pela equipe) | Ponta a ponta em 360 px contra a API real (seção 5.3) | 8 passos aprovados; **2 defeitos** (DEF-03, DEF-04) encontrados na primeira passada e corrigidos | Capturas em `docs/testes/evidencias/` |
 | 5 | 03/12/2026 | `842f29c` | Claude Code (execução automatizada; a revisar pela equipe) | Web — após correções | **45 de 45 aprovados**; os testes de regressão reprovam o código anterior às correções | [execução web](docs/testes/evidencias/2026-12-03-web-execucao-aprovada.txt) |
+| 6 | 10/12/2026 | branch `feat/28-caixa-profissional` | Claude Code (execução automatizada; a revisar pela equipe) | Web — componentes, incluindo a aba Caixa | **52 de 52 aprovados** | — |
 
 A cada push, o GitHub Actions roda a suíte da API (com MySQL) e a da web — histórico na aba **Actions** do repositório.
 

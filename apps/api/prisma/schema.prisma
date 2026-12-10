@@ -27,6 +27,20 @@ enum Papel {
   PROFISSIONAL
 }
 
+/// L28 — ciclo de vida de um saque do caixa do profissional.
+enum StatusSaque {
+  SOLICITADO
+  PAGO
+  RECUSADO
+  CANCELADO
+}
+
+/// L28 — como o saque foi pago (fora do sistema).
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+}
+
 enum TipoNotificacao {
   CONFIRMACAO
   LEMBRETE_24H
@@ -64,6 +78,7 @@ model Profissional {
   bloqueios    Bloqueio[]
   agendamentos Agendamento[]
   usuario      Usuario?
+  saques       Saque[]
 
   @@map("profissionais")
 }
@@ -95,15 +110,16 @@ model ProfissionalServico {
 }
 
 model Usuario {
-  id             String        @id @default(uuid()) @db.Char(36)
-  nome           String        @db.VarChar(120)
-  email          String        @unique @db.VarChar(160)
-  senhaHash      String        @map("senha_hash") @db.VarChar(100)
-  papel          Papel
-  profissionalId String?       @unique @map("profissional_id") @db.Char(36)
-  profissional   Profissional? @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
-  ativo          Boolean       @default(true)
-  criadoEm       DateTime      @default(now()) @map("criado_em")
+  id              String        @id @default(uuid()) @db.Char(36)
+  nome            String        @db.VarChar(120)
+  email           String        @unique @db.VarChar(160)
+  senhaHash       String        @map("senha_hash") @db.VarChar(100)
+  papel           Papel
+  profissionalId  String?       @unique @map("profissional_id") @db.Char(36)
+  profissional    Profissional? @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
+  ativo           Boolean       @default(true)
+  criadoEm        DateTime      @default(now()) @map("criado_em")
+  saquesDecididos Saque[]
 
   @@map("usuarios")
 }
@@ -190,4 +206,25 @@ model Notificacao {
   @@unique([agendamentoId, tipo])
   @@index([status, agendarPara])
   @@map("notificacoes")
+}
+
+/// L28 — caixa individual do profissional. Saldo = Σ comissao_prof dos CONCLUIDO − Σ saques PAGO (agregação, como L06).
+/// Disponível = saldo − Σ saques SOLICITADO.
+model Saque {
+  id             String          @id @default(uuid()) @db.Char(36)
+  profissionalId String          @map("profissional_id") @db.Char(36)
+  profissional   Profissional    @relation(fields: [profissionalId], references: [id])
+  valor          Decimal         @db.Decimal(10, 2)
+  status         StatusSaque     @default(SOLICITADO)
+  forma          FormaPagamento?
+  /// Observação do pedido, do pagamento ou motivo da recusa
+  observacao     String?         @db.VarChar(200)
+  solicitadoEm   DateTime        @default(now()) @map("solicitado_em")
+  decididoEm     DateTime?       @map("decidido_em")
+  decididoPorId  String?         @map("decidido_por_id") @db.Char(36)
+  decididoPor    Usuario?        @relation(fields: [decididoPorId], references: [id], onDelete: SetNull)
+
+  @@index([profissionalId, status])
+  @@index([status, solicitadoEm])
+  @@map("saques")
 }

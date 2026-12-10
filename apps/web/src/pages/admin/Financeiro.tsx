@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Aviso } from '../../components/Aviso';
 import { Carregando } from '../../components/Carregando';
@@ -10,9 +11,57 @@ import { mensagemDoErro } from '../../services/erros';
 import type { Balanco, ResumoRelatorios } from '../../services/tipos';
 import { useProfissionaisComCor } from '../../hooks/useProfissionaisComCor';
 import { formatarMoeda, formatarPercentual, hojeISO, paraNumero } from '../../utils/formatacao';
+import { Caixa } from './Caixa';
+
+type Aba = 'balanco' | 'caixa';
+
+/** Financeiro com duas abas: Balanço do Dia (US04) e Caixa do profissional (L28). Aba na URL (?aba=caixa). */
+export function Financeiro() {
+  const [parametros, setParametros] = useSearchParams();
+  const aba: Aba = parametros.get('aba') === 'caixa' ? 'caixa' : 'balanco';
+  const abas: { id: Aba; rotulo: string }[] = [
+    { id: 'balanco', rotulo: 'Balanço do dia' },
+    { id: 'caixa', rotulo: 'Caixa' },
+  ];
+
+  return (
+    <>
+      <Cabecalho titulo={aba === 'caixa' ? 'Caixa' : 'Balanço do Dia'} comoH1 />
+      <div className="mx-auto max-w-md px-4 pt-4">
+        <div role="tablist" aria-label="Seções do financeiro" className="grid grid-cols-2 gap-1 rounded-lg bg-white p-1 shadow-sm">
+          {abas.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              id={`aba-${a.id}`}
+              aria-selected={aba === a.id}
+              aria-controls={`painel-${a.id}`}
+              onClick={() => setParametros(a.id === 'caixa' ? { aba: 'caixa' } : {}, { replace: true })}
+              className={`min-h-[44px] rounded-md text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600 ${
+                aba === a.id ? 'bg-marca-100 text-marca-800' : 'text-stone-600 hover:bg-stone-100'
+              }`}
+            >
+              {a.rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
+        {aba === 'caixa' ? (
+          <main className="mx-auto max-w-md px-4 pt-4">
+            <Caixa />
+          </main>
+        ) : (
+          <BalancoDoDia />
+        )}
+      </div>
+    </>
+  );
+}
 
 /** Tela 4 — Balanço do Dia (US04, RN02) + Relatórios (RF07, só ADMIN). */
-export function Financeiro() {
+function BalancoDoDia() {
   const { ehAdmin } = useAuth();
   const [data, setData] = useState(hojeISO());
   const [balanco, setBalanco] = useState<Balanco | null>(null);
@@ -62,7 +111,6 @@ export function Financeiro() {
 
   return (
     <>
-      <Cabecalho titulo="Balanço do Dia" comoH1 />
       <main className="mx-auto max-w-md space-y-4 px-4 pt-4">
         <SeletorData id="data-financeiro" valor={data} aoMudar={setData} />
         <Aviso tipo="erro">{erro}</Aviso>

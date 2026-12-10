@@ -134,6 +134,45 @@ export interface Balanco {
   repasses: Repasse[];
 }
 
+// ---------- Caixa do profissional (L28) ----------
+
+export type StatusSaque = 'SOLICITADO' | 'PAGO' | 'RECUSADO' | 'CANCELADO';
+export type FormaPagamento = 'PIX' | 'DINHEIRO';
+
+export interface TotaisCaixa {
+  totalCreditos: string;
+  totalPago: string;
+  saldo: string;
+  emAberto: string;
+  disponivel: string;
+}
+
+export interface Saque {
+  id: string;
+  profissional: { id: string; nome: string; funcao: string };
+  valor: string;
+  status: StatusSaque;
+  forma: FormaPagamento | null;
+  observacao: string | null;
+  solicitadoEm: string;
+  decididoEm: string | null;
+  decididoPor: { id: string; nome: string } | null;
+}
+
+export type ItemExtrato =
+  | { tipo: 'CREDITO'; id: string; data: string; descricao: string; valor: string; valorServico: string }
+  | ({ tipo: 'SAQUE'; data: string } & Saque);
+
+export interface CaixaProfissional extends TotaisCaixa {
+  profissional: { id: string; nome: string; funcao: string; ativo: boolean };
+  extrato: ItemExtrato[];
+}
+
+export interface VisaoGeralCaixa {
+  profissionais: ({ profissional: { id: string; nome: string; funcao: string; ativo: boolean } } & TotaisCaixa)[];
+  pendentes: Saque[];
+}
+
 export interface ResumoRelatorios {
   data: string;
   faturamentoDia: string;

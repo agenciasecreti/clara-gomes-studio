@@ -60,6 +60,7 @@ async function main() {
   }
 
   // Limpa na ordem das chaves estrangeiras
+  await prisma.saque.deleteMany();
   await prisma.notificacao.deleteMany();
   await prisma.agendamento.deleteMany();
   await prisma.cliente.deleteMany();
@@ -153,6 +154,9 @@ async function main() {
   // Pendentes (Tela 3 do protótipo)
   await agendar(0, beatriz.id, peEMao, '09:00', 'PENDENTE');
   await agendar(1, clara.id, corte, '10:00', 'PENDENTE');
+
+  // Caixa (L28): Ana acumulou 3 × 22,00 = 66,00 e pediu um saque parcial ainda pendente
+  await prisma.saque.create({ data: { profissionalId: ana.id, valor: '30.00', observacao: 'Pix na chave cadastrada' } });
 
   console.info(`Seed concluído. Dia de demonstração: ${dia}`);
   console.info('Login ADMIN: admin@exemplo.com / admin123 · PROFISSIONAL: ana@exemplo.com / prof123');
