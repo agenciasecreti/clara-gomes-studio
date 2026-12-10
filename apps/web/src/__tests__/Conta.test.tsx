@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../services/api';
-import { lerSessao } from '../services/sessao';
-import { agendaPrototipo, erroHttp, usuarioAdmin, usuarioProfissional } from '../test/fixtures';
+import { EVENTO_SESSAO_EXPIRADA, lerSessao, limparSessao } from '../services/sessao';
+import { agendaPrototipo, balancoPrototipo, erroHttp, usuarioAdmin, usuarioProfissional } from '../test/fixtures';
 import { logarComo, renderizarApp } from '../test/renderizar';
 
 vi.mock('../services/api');
@@ -74,6 +74,61 @@ describe('Minha conta — troca de senha (issue #12)', () => {
     await preencher('errada123', 'novaSenha2026', 'novaSenha2026');
     expect(await screen.findByRole('alert')).toHaveTextContent('Senha atual incorreta');
     expect(screen.getByLabelText('Senha atual')).toHaveValue('errada123');
+  });
+
+  // Issue #21: o Sair da tela Conta deixava /admin/conta como destino do próximo login.
+  it('depois de Sair, o próximo login (mesmo de outra pessoa) abre a Agenda, não a Conta', async () => {
+    vi.mocked(api.login).mockResolvedValue({ token: 'token-da-ana', usuario: usuarioProfissional });
+    logarComo(usuarioAdmin);
+    renderizarApp('/admin/conta');
+    await screen.findByRole('heading', { name: 'Minha conta' });
+    const usuario = userEvent.setup();
+    await usuario.click(screen.getByRole('button', { name: 'Sair' }));
+    await screen.findByRole('heading', { name: 'Entrar no painel' });
+    await usuario.type(screen.getByLabelText('E-mail'), 'ana@exemplo.com');
+    await usuario.type(screen.getByLabelText('Senha'), 'prof123');
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Gestão - Agenda' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Minha conta' })).not.toBeInTheDocument();
+  });
+
+  it('Sair e entrar de novo não desliga o retorno à página quando, depois, a sessão expira', async () => {
+    vi.mocked(api.login).mockResolvedValue({ token: 'token-admin', usuario: usuarioAdmin });
+    vi.mocked(api.obterBalanco).mockResolvedValue(balancoPrototipo);
+    vi.mocked(api.obterResumoRelatorios).mockResolvedValue({ data: '2026-12-05', faturamentoDia: '0.00', servicosMaisVendidos: [], horariosOciosos: [] });
+    logarComo(usuarioAdmin);
+    renderizarApp('/admin/conta');
+    await screen.findByRole('heading', { name: 'Minha conta' });
+    const usuario = userEvent.setup();
+    const entrar = async () => {
+      await screen.findByRole('heading', { name: 'Entrar no painel' });
+      await usuario.type(screen.getByLabelText('E-mail'), 'admin@exemplo.com');
+      await usuario.type(screen.getByLabelText('Senha'), 'admin123');
+      await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
+    };
+    await usuario.click(screen.getByRole('button', { name: 'Sair' }));
+    await entrar();
+    await screen.findByRole('heading', { name: 'Gestão - Agenda' });
+    await usuario.click(within(screen.getByRole('navigation', { name: 'Navegação do painel' })).getByRole('link', { name: 'Financeiro' }));
+    await screen.findByRole('heading', { name: 'Balanço do Dia' });
+    // A API respondeu 401: o interceptor limpa a sessão e avisa o AuthContext.
+    act(() => {
+      limparSessao();
+      window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA));
+    });
+    await entrar();
+    expect(await screen.findByRole('heading', { name: 'Balanço do Dia' })).toBeInTheDocument();
+  });
+
+  it('sem sessão, o login continua voltando para a página pedida (ex.: sessão expirada)', async () => {
+    vi.mocked(api.login).mockResolvedValue({ token: 'token-admin', usuario: usuarioAdmin });
+    renderizarApp('/admin/conta');
+    await screen.findByRole('heading', { name: 'Entrar no painel' });
+    const usuario = userEvent.setup();
+    await usuario.type(screen.getByLabelText('E-mail'), 'admin@exemplo.com');
+    await usuario.type(screen.getByLabelText('Senha'), 'admin123');
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Minha conta' })).toBeInTheDocument();
   });
 
   it('o botão Sair fica nesta tela e volta ao login', async () => {
