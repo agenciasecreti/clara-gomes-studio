@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import * as api from '../services/api';
 import { mensagemDoErro } from '../services/erros';
 import type { CaixaProfissional, ExtratoCaixa, MovimentoCaixa } from '../services/tipos';
@@ -291,7 +292,14 @@ function Extrato({ profissionalId, nome, ehAdmin, versao, aoMudar }: PropsExtrat
               <span className="font-semibold text-stone-800">{rotuloDiaCurto(m.data)}</span>{' '}
               {m.tipo === 'COMISSAO' ? (
                 <span className="text-stone-600">
-                  • {m.atendimentos} {m.atendimentos === 1 ? 'atendimento' : 'atendimentos'}
+                  • {/* Issue #26: leva ao Balanço do dia já filtrado pela data e pelo profissional. */}
+                  <Link
+                    to={`/admin/financeiro?data=${m.data}&profissional=${encodeURIComponent(profissionalId)}`}
+                    title="Ver os atendimentos no Balanço do dia"
+                    className="font-semibold text-marca-700 underline hover:text-marca-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600"
+                  >
+                    {m.atendimentos} {m.atendimentos === 1 ? 'atendimento' : 'atendimentos'}
+                  </Link>
                 </span>
               ) : (
                 <span className="text-stone-600">

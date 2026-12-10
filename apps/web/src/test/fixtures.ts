@@ -43,8 +43,22 @@ export const balancoPrototipo: Balanco = {
   caixaSalao: '138.00',
   totalRepasses: '92.00',
   repasses: [
-    { profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' }, atendimentos: 3, valor: '66.00' },
-    { profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética' }, atendimentos: 1, valor: '26.00' },
+    {
+      profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' },
+      atendimentos: 3,
+      valor: '66.00',
+      itens: [
+        { id: 'a1', hora: '08:30', cliente: { nome: 'Maria Silva' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+        { id: 'a2', hora: '10:00', cliente: { nome: 'Joana Souza' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+        { id: 'a3', hora: '14:00', cliente: { nome: 'Carla Lima' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+      ],
+    },
+    {
+      profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética' },
+      atendimentos: 1,
+      valor: '26.00',
+      itens: [{ id: 'a4', hora: '09:00', cliente: { nome: 'Paula Reis' }, servico: { nome: 'Limpeza de Pele' }, valor: '65.00', comissao: '26.00' }],
+    },
   ],
 };
 

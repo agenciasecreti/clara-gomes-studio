@@ -94,9 +94,13 @@ Itens ordenados por `hora`. Status: `PENDENTE`, `CONFIRMADO`, `CONCLUIDO`, `CANC
 ```json
 { "data": "2026-12-05", "percentualComissao": "40.00",
   "totalRecebido": "230.00", "caixaSalao": "138.00", "totalRepasses": "92.00",
-  "repasses": [{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure" }, "atendimentos": 3, "valor": "66.00" }] }
+  "repasses": [{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure" }, "atendimentos": 3, "valor": "66.00",
+                 "itens": [{ "id": "uuid", "hora": "08:30", "cliente": { "nome": "Maria Silva" },
+                             "servico": { "nome": "Pé e Mão" }, "valor": "55.00", "comissao": "22.00" }] }] }
 ```
-Só entram agendamentos `CONCLUIDO` do dia.
+Só entram agendamentos `CONCLUIDO` do dia. `itens` (issue #26) lista os atendimentos de cada profissional em ordem de horário. O cliente aparece só com o **nome**, sem WhatsApp (LGPD), e a soma de `comissao` é o `valor` do repasse.
+
+Na tela, os filtros ficam na URL: `/admin/financeiro?data=YYYY-MM-DD&profissional=<id>` abre o Balanço do dia naquela data, só com aquele profissional e já detalhado. `?aba=caixa` abre o caixa. É assim que o extrato do caixa leva ao detalhe do dia.
 
 ### `GET /relatorios/resumo` — resposta
 ```json

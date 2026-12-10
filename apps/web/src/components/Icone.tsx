@@ -28,6 +28,7 @@ const desenhos = {
       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
+  seta: <path d="m6 9 6 6 6-6" />,
   conta: (
     <>
       <circle cx="12" cy="12" r="10" />
