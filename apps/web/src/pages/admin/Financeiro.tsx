@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Aviso } from '../../components/Aviso';
 import { CaixaProfissionais } from '../../components/CaixaProfissionais';
+import { PedidosSaque } from '../../components/PedidosSaque';
 import { Carregando } from '../../components/Carregando';
 import { Icone } from '../../components/Icone';
 import { ListaOciosos } from '../../components/ListaOciosos';
@@ -42,6 +43,7 @@ export function Financeiro() {
   const setAba = (nova: Aba) => atualizarUrl({ aba: nova === 'caixa' ? 'caixa' : null });
   const setData = (nova: string) => atualizarUrl({ data: nova === hojeISO() ? null : nova });
   const rotuloCaixa = ehAdmin ? 'Caixa dos profissionais' : 'Meu caixa';
+  const [versaoCaixa, setVersaoCaixa] = useState(0);
   // Cartões abertos no Balanço do dia; o profissional filtrado já chega aberto.
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(filtroProfissional ? [filtroProfissional] : []));
   useEffect(() => {
@@ -108,8 +110,10 @@ export function Financeiro() {
         <AbasFinanceiro aba={aba} aoMudar={setAba} rotuloCaixa={rotuloCaixa} />
 
         {aba === 'caixa' ? (
-          <div role="tabpanel" id="painel-caixa" aria-labelledby="aba-caixa">
-            <CaixaProfissionais ehAdmin={ehAdmin} />
+          <div role="tabpanel" id="painel-caixa" aria-labelledby="aba-caixa" className="space-y-4">
+            {/* L28: pedir, pagar ou recusar saque recarrega os saldos do caixa (key muda). */}
+            <PedidosSaque ehAdmin={ehAdmin} aoMudar={() => setVersaoCaixa((v) => v + 1)} />
+            <CaixaProfissionais key={versaoCaixa} ehAdmin={ehAdmin} />
           </div>
         ) : (
           <div role="tabpanel" id="painel-dia" aria-labelledby="aba-dia" className="space-y-4">

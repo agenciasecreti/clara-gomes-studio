@@ -152,6 +152,8 @@ export interface CaixaProfissional {
   totalComissoes: string;
   totalRetiradas: string;
   saldo: string;
+  /** L28 — valor reservado por pedidos de saque pendentes */
+  emAnalise?: string;
 }
 
 export type MovimentoCaixa =
@@ -177,6 +179,28 @@ export interface RetiradaRegistrada {
   observacao: string | null;
   registradaEm: string;
   saldo: string;
+}
+
+// ---------- Pedidos de saque (L28) ----------
+
+export type StatusPedidoSaque = 'PENDENTE' | 'PAGO' | 'RECUSADO' | 'CANCELADO';
+
+export interface PedidoSaque {
+  id: string;
+  profissional: { id: string; nome: string; funcao: string };
+  valor: string;
+  status: StatusPedidoSaque;
+  observacao: string | null;
+  motivoRecusa: string | null;
+  solicitadoEm: string;
+  decididoEm: string | null;
+  decididoPor: string | null;
+}
+
+/** ADMIN: `resumo` nulo e só os pendentes. PROFISSIONAL: resumo do próprio caixa e histórico dos pedidos. */
+export interface PedidosSaque {
+  resumo: { saldo: string; emAnalise: string; disponivel: string } | null;
+  pedidos: PedidoSaque[];
 }
 
 export interface ResumoRelatorios {

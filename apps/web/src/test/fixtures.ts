@@ -1,5 +1,5 @@
 // Dados FICTÍCIOS para testes (LGPD: nunca usar dados reais de clientes).
-import type { AgendamentoCriado, Agenda, Balanco, CaixaProfissional, ExtratoCaixa, ServicoPublico, Usuario } from '../services/tipos';
+import type { AgendamentoCriado, Agenda, Balanco, CaixaProfissional, ExtratoCaixa, PedidoSaque, PedidosSaque, ServicoPublico, Usuario } from '../services/tipos';
 
 export const servicosPublicos: ServicoPublico[] = [
   { id: 's1', nome: 'Pé e Mão', categoria: 'Unhas', valor: '55.00', duracaoMinutos: 60 },
@@ -126,5 +126,27 @@ export const extratoAna: ExtratoCaixa = {
     },
     { tipo: 'COMISSAO', data: '2026-12-05', atendimentos: 2, valor: '44.00' },
     { tipo: 'COMISSAO', data: '2026-12-04', atendimentos: 3, valor: '56.00' },
+  ],
+};
+
+/** Pedido de saque fictício da Ana (L28). */
+export const pedidoAna: PedidoSaque = {
+  id: 'ps1',
+  profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' },
+  valor: '30.00',
+  status: 'PENDENTE',
+  observacao: 'Pix na chave cadastrada',
+  motivoRecusa: null,
+  solicitadoEm: '2026-12-05T20:00:00.000Z',
+  decididoEm: null,
+  decididoPor: null,
+};
+
+/** Visão da Ana: saldo R$ 50,00, R$ 30,00 em análise e um pedido antigo recusado. */
+export const pedidosDaAna: PedidosSaque = {
+  resumo: { saldo: '50.00', emAnalise: '30.00', disponivel: '20.00' },
+  pedidos: [
+    pedidoAna,
+    { ...pedidoAna, id: 'ps0', valor: '80.00', status: 'RECUSADO', observacao: null, motivoRecusa: 'Saldo ainda não fechado', solicitadoEm: '2026-12-01T20:00:00.000Z' },
   ],
 };
