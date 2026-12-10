@@ -56,13 +56,14 @@ O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) �
 | L18 | TypeScript no front e na API. |
 | L01–L05, L07, L08, L10 | Modelo revisado: usuários ADMIN/PROFISSIONAL com JWT, vínculo profissional–serviço, horários, bloqueios e feriados, novos status, `inicio`/`fim` congelados, categoria do serviço. |
 | L12 | Interface `ProvedorMensagens`: `ConsoleProvider` em desenvolvimento e testes; adaptador da WhatsApp Cloud API (Meta) pronto. |
+| L26 (2026-12-10) | Tudo no Railway: MySQL, api (sempre ativa) e web (SPA estática). Migrations no pré-deploy e seed só manual. Configuração no [README](README.md#implantação-railway). |
 | Identidade visual | Design system derivado da logo ([`docs/10`](docs/10-design-system.md)), no lugar da identidade do protótipo da Entrega 2. |
 
 **Adotadas por padrão na Entrega 3, ainda a confirmar pela equipe** (não reverter sem decisão; não ampliar sem registrar):
 
 | Lacuna | Proposta adotada |
 |---|---|
-| L06 | Balanço calculado por agregação. |
+| L06 | Balanço calculado por agregação. Caixa por profissional (issue #24): tabela `retiradas`, saldo = comissões − retiradas, nunca negativo. |
 | L09 | Tabela `notificacoes` como fila de reenvio. |
 | L11 | Lock por profissional (`SELECT ... FOR UPDATE`) mais verificação de intervalo. |
 | L13–L16 | Valor líquido = `valor_final`; RN04 só entre quem presta o serviço, desempate por `ordem`; grade de 30 min terminando até 19:00, fuso fixo UTC−3; campo Nome. |
@@ -87,7 +88,16 @@ O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) �
 ## Git
 
 - O enunciado pede **commits diários** que comprovem a evolução. A convenção de branches e commits está proposta em [`docs/07` §5](docs/07-plano-entrega-3.md#5-versionamento-evidência-de-histórico-de-desenvolvimento).
-- **Só faça commit ou push quando for pedido.**
+- **Só faça commit ou push quando for pedido.** Exceção: quando a tarefa segue o fluxo de issue descrito abaixo, o pedido de resolver a issue já autoriza o commit, o push e o PR.
+
+### Fluxo obrigatório: issue antes de qualquer alteração (Felipe, 2026-12-10)
+
+Toda alteração (código, documentação ou configuração) segue esta ordem:
+
+1. **Issue primeiro:** registre a issue no GitHub **antes** de mexer em qualquer arquivo, com descrição, passos para reproduzir (no caso de defeito), causa (se já conhecida) e critério de aceite. Use os labels `bug`, `enhancement`, `documentation` ou `accessibility`.
+2. **Branch** a partir da `main`, no formato `<tipo>/<nº da issue>-<assunto>`, por exemplo `fix/2-botao-confirmar-sem-texto`. Os tipos são os do [`docs/07` §5](docs/07-plano-entrega-3.md#5-versionamento-evidência-de-histórico-de-desenvolvimento).
+3. **Solução:** se houver código, escreva primeiro um teste que reproduza o problema e falhe; depois corrija. Antes do commit, a suíte e o typecheck devem passar, e mudanças de interface devem ser verificadas em 360 px.
+4. **Commit e PR:** commit em Conventional Commits, em português, com `Closes #N`; PR para a `main` descrevendo o que mudou, como foi testado e como a IA foi usada. O merge fica com a equipe, depois da revisão do colega.
 
 ## Registro de uso de IA (exigência da Entrega 3)
 

@@ -13,13 +13,15 @@ import { useProfissionaisComCor } from '../../hooks/useProfissionaisComCor';
 import { formatarMoeda, hojeISO } from '../../utils/formatacao';
 
 const ACOES: { status: NovoStatus; rotulo: string; resultado: string; estilo: string }[] = [
-  { status: 'CONCLUIDO', rotulo: 'Concluir/Pago', resultado: 'Concluído/Pago', estilo: 'border-green-600 text-green-700 hover:bg-green-50' },
-  { status: 'NAO_COMPARECEU', rotulo: 'Faltou', resultado: 'Faltou', estilo: 'border-amber-600 text-amber-700 hover:bg-amber-50' },
-  { status: 'CANCELADO', rotulo: 'Cancelar', resultado: 'Cancelado', estilo: 'border-red-500 text-red-700 hover:bg-red-50' },
+  { status: 'CONCLUIDO', rotulo: 'Concluir/Pago', resultado: 'Concluído/Pago', estilo: 'border-green-600 bg-white text-green-700 hover:bg-green-50' },
+  { status: 'NAO_COMPARECEU', rotulo: 'Faltou', resultado: 'Faltou', estilo: 'border-amber-600 bg-white text-amber-700 hover:bg-amber-50' },
+  { status: 'CANCELADO', rotulo: 'Cancelar', resultado: 'Cancelado', estilo: 'border-red-500 bg-white text-red-700 hover:bg-red-50' },
 ];
 
+// Sem cor de fundo aqui: cada botão define a sua. Duas classes bg-* no mesmo elemento brigam
+// pela ordem do CSS gerado pelo Tailwind, não pela ordem no atributo class (issue #2).
 const botaoAcao =
-  'min-h-[44px] flex-1 rounded-lg border bg-white px-2 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600';
+  'min-h-[44px] flex-1 rounded-lg border px-2 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600';
 
 /** Tela 3 — Gestão - Agenda (US02, RF04). */
 export function Agenda() {
@@ -166,7 +168,7 @@ export function Agenda() {
                                   type="button"
                                   disabled={salvando}
                                   onClick={() => setConfirmando(null)}
-                                  className={`${botaoAcao} border-stone-400 text-stone-700 hover:bg-stone-100`}
+                                  className={`${botaoAcao} border-stone-400 bg-white text-stone-700 hover:bg-stone-100`}
                                 >
                                   Voltar
                                 </button>

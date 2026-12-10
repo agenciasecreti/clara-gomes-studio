@@ -19,3 +19,12 @@ authRouter.get(
     res.json(await authService.me(req.usuario!.id));
   }),
 );
+
+authRouter.patch(
+  '/senha',
+  autenticar,
+  rota(async (req, res) => {
+    await authService.alterarSenha(req.usuario!.id, req.body);
+    res.status(204).end();
+  }),
+);

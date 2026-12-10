@@ -24,7 +24,7 @@ Sistema web **Mobile First** de agendamento para o Clara Gomes Studio: autoagend
 | **1** | Concepção: Visão, Requisitos, Histórias, Backlog, Plano de IA | ✅ Entregue | [PDFs](<entregas/Entrega 1/>) · [01](01-visao-e-contexto.md) · [02](02-requisitos.md) |
 | **2** | Projeto: Arquitetura, UML, Modelo de Dados, Estrutura Técnica, Protótipos | ✅ Entregue | [PDFs](<entregas/Entrega 2/>) · [03](03-arquitetura-e-stack.md) · [04](04-modelagem-e-dados.md) · [05](05-prototipos-interface.md) |
 | **3** | Implementação assistida por IA, versionamento e testes | ✅ Entregue em 03/12/2026 (ver ressalvas no [plano](07-plano-entrega-3.md#1-checklist-de-entrega)) | [Enunciado](<entregas/Entrega 3/enunciado-entrega-3.md>) · [Plano](07-plano-entrega-3.md) |
-| **4** | Implantação, documentação e apresentação final | ⏳ A fazer | [Enunciado](<entregas/Entrega 4/enunciado-entrega-4.md>) · [Plano](08-plano-entrega-4.md) |
+| **4** | Implantação, documentação e apresentação final | 🔄 Em andamento: aplicação publicada no Railway em 10/12/2026 | [Enunciado](<entregas/Entrega 4/enunciado-entrega-4.md>) · [Plano](08-plano-entrega-4.md) |
 
 ## Índice
 
@@ -53,10 +53,10 @@ Nomes de arquivo como pedidos nos enunciados (o da Entrega 4 é escrito `Readme.
 | Plano e Casos de Teste | 3 | Markdown | `TestCasePlan.md` | ✅ |
 | Evidências de testes | 3 | Execuções, CI, issues de defeitos | `TestCasePlan.md` + GitHub | ✅ (defeitos registrados no `TestCasePlan.md`, não em issues) |
 | Registro de Utilização da IA | 3 | PDF | `Registro_de_Utilização_da_IA.pdf` (fonte em `docs/ia/`) | ✅ (revisão da equipe pendente) |
-| Aplicação implantada | 4 | URL pública | — | ⏳ |
+| Aplicação implantada | 4 | URL pública | https://web-production-a0239988.up.railway.app ([README](../README.md#implantação-railway)) | 🔄 Publicada; falta o smoke test e a troca das senhas de demonstração |
 | Documentação técnica | 4 | Markdown | `README.md` (raiz) | ⏳ |
 | Manual do Usuário | 4 | PDF | `Manual_do_Usuário.pdf` (fonte em `docs/manual/`) | ⏳ |
-| Relatório de Utilização de IA | 4 | PDF | `Relatório_de_Utilização_de_IA.pdf` (fonte em `docs/ia/`) | ⏳ |
+| Relatório de Utilização de IA | 4 | PDF | `Relatório_de_Utilização_de_IA.pdf` (fonte: [`docs/ia/relatorio-uso-ia.md`](ia/relatorio-uso-ia.md)) | ⏳ rascunho da IA; seções da equipe pendentes |
 | Apresentação final | 4 | Slides | — | ⏳ |
 
 > **Registro** de IA (E3) ≠ **Relatório** de IA (E4): o primeiro é o log de evidências (prompts, respostas, intervenções, decisões); o segundo é a análise crítica de todo o ciclo, construída a partir do primeiro.

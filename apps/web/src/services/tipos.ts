@@ -119,10 +119,21 @@ export interface Agenda {
   ociosos: Ocioso[];
 }
 
+/** Atendimento concluído/pago que compõe o repasse do dia (issue #26). Só o nome do cliente — LGPD. */
+export interface ItemRepasse {
+  id: string;
+  hora: string;
+  cliente: { nome: string };
+  servico: { nome: string };
+  valor: string;
+  comissao: string;
+}
+
 export interface Repasse {
   profissional: { id: string; nome: string; funcao: string };
   atendimentos: number;
   valor: string;
+  itens: ItemRepasse[];
 }
 
 export interface Balanco {
@@ -134,43 +145,38 @@ export interface Balanco {
   repasses: Repasse[];
 }
 
-// ---------- Caixa do profissional (L28) ----------
+// ---------- Caixa por profissional (issue #24) ----------
 
-export type StatusSaque = 'SOLICITADO' | 'PAGO' | 'RECUSADO' | 'CANCELADO';
-export type FormaPagamento = 'PIX' | 'DINHEIRO';
-
-export interface TotaisCaixa {
-  totalCreditos: string;
-  totalPago: string;
-  saldo: string;
-  emAberto: string;
-  disponivel: string;
-}
-
-export interface Saque {
-  id: string;
-  profissional: { id: string; nome: string; funcao: string };
-  valor: string;
-  status: StatusSaque;
-  forma: FormaPagamento | null;
-  observacao: string | null;
-  solicitadoEm: string;
-  decididoEm: string | null;
-  decididoPor: { id: string; nome: string } | null;
-}
-
-export type ItemExtrato =
-  | { tipo: 'CREDITO'; id: string; data: string; descricao: string; valor: string; valorServico: string }
-  | ({ tipo: 'SAQUE'; data: string } & Saque);
-
-export interface CaixaProfissional extends TotaisCaixa {
+export interface CaixaProfissional {
   profissional: { id: string; nome: string; funcao: string; ativo: boolean };
-  extrato: ItemExtrato[];
+  totalComissoes: string;
+  totalRetiradas: string;
+  saldo: string;
 }
 
-export interface VisaoGeralCaixa {
-  profissionais: ({ profissional: { id: string; nome: string; funcao: string; ativo: boolean } } & TotaisCaixa)[];
-  pendentes: Saque[];
+export type MovimentoCaixa =
+  | { tipo: 'COMISSAO'; data: string; atendimentos: number; valor: string }
+  | {
+      tipo: 'RETIRADA';
+      id: string;
+      data: string;
+      registradaEm: string;
+      valor: string;
+      observacao: string | null;
+      registradaPor: string | null;
+    };
+
+export interface ExtratoCaixa extends CaixaProfissional {
+  movimentos: MovimentoCaixa[];
+}
+
+export interface RetiradaRegistrada {
+  id: string;
+  profissionalId: string;
+  valor: string;
+  observacao: string | null;
+  registradaEm: string;
+  saldo: string;
 }
 
 export interface ResumoRelatorios {

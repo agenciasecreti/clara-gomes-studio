@@ -2,117 +2,138 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../services/api';
-import { balancoPrototipo, caixaAna, saquePendente, usuarioAdmin, usuarioProfissional, visaoGeralCaixa } from '../test/fixtures';
+import { balancoPrototipo, caixasExemplo, erroHttp, extratoAna, usuarioAdmin, usuarioProfissional } from '../test/fixtures';
 import { logarComo, renderizarApp } from '../test/renderizar';
 
 vi.mock('../services/api');
 
-describe('Financeiro › Caixa do profissional (L28)', () => {
+/** Abre o Financeiro e troca para a aba do caixa. */
+async function abrirCaixa(nomeDaAba: string) {
+  renderizarApp('/admin/financeiro');
+  const usuario = userEvent.setup();
+  await usuario.click(await screen.findByRole('tab', { name: nomeDaAba }));
+  return usuario;
+}
+const cartaoDe = async (nome: string) => (await screen.findByRole('heading', { name: new RegExp(`^${nome}`) })).closest('li')!;
+
+describe('Caixa por profissional (issue #24)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(api.obterBalanco).mockResolvedValue(balancoPrototipo);
-    vi.mocked(api.obterCaixaProfissional).mockResolvedValue(caixaAna);
-    vi.mocked(api.obterVisaoGeralCaixa).mockResolvedValue(visaoGeralCaixa);
+    vi.mocked(api.obterResumoRelatorios).mockRejectedValue(new Error('sem relatórios neste teste'));
+    vi.mocked(api.listarCaixas).mockResolvedValue(caixasExemplo);
+    vi.mocked(api.obterExtratoCaixa).mockResolvedValue(extratoAna);
   });
 
-  it('abre no Balanço do dia e troca para a aba Caixa', async () => {
-    const user = userEvent.setup();
-    logarComo(usuarioProfissional);
+  it('o Financeiro abre no Balanço do Dia; a aba Caixa mostra o saldo de cada profissional e o total a pagar', async () => {
+    logarComo(usuarioAdmin);
     renderizarApp('/admin/financeiro');
-
     expect(await screen.findByRole('tab', { name: 'Balanço do dia', selected: true })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Caixa' }));
-    expect(screen.getByRole('tab', { name: 'Caixa', selected: true })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Disponível para saque' })).toBeInTheDocument();
-    expect(api.obterCaixaProfissional).toHaveBeenCalledWith('p1');
+    expect(api.listarCaixas).not.toHaveBeenCalled();
+
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Caixa dos profissionais' }));
+    expect(await screen.findByText('Total a pagar')).toBeInTheDocument();
+    expect(screen.getByText('R$ 76,00')).toBeInTheDocument(); // 50 + 26 + 0
+
+    const ana = within(await cartaoDe('Ana'));
+    expect(ana.getByText('R$ 50,00', { selector: 'p' })).toBeInTheDocument();
+    expect(ana.getByText(/Comissões: R\$ 100,00/)).toBeInTheDocument();
+    expect(ana.getByText(/Já pago: R\$ 50,00/)).toBeInTheDocument();
+    // Sem saldo, não há o que retirar.
+    expect(within(await cartaoDe('Beatriz')).getByRole('button', { name: 'Registrar retirada' })).toBeDisabled();
   });
 
-  it('profissional vê o disponível, o extrato e solicita um saque parcial', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.solicitarSaque).mockResolvedValue({ ...saquePendente, id: 'sq2', valor: '20.00' });
-    logarComo(usuarioProfissional);
-    renderizarApp('/admin/financeiro?aba=caixa');
-
-    expect(await screen.findByText('R$ 36,00')).toBeInTheDocument();
-    expect(screen.getByText('+ R$ 22,00')).toBeInTheDocument();
-    expect(screen.getByText('Em análise')).toBeInTheDocument();
-    expect(api.obterVisaoGeralCaixa).not.toHaveBeenCalled();
-
-    await user.type(screen.getByLabelText('Valor (R$)'), '20,00');
-    await user.click(screen.getByRole('button', { name: 'Solicitar saque' }));
-
-    expect(api.solicitarSaque).toHaveBeenCalledWith(20, '');
-    expect(await screen.findByText(/Pedido de R\$ 20,00 enviado/)).toBeInTheDocument();
-  });
-
-  it('não envia pedido acima do disponível e "Usar tudo" preenche o valor', async () => {
-    const user = userEvent.setup();
-    logarComo(usuarioProfissional);
-    renderizarApp('/admin/financeiro?aba=caixa');
-
-    const campo = await screen.findByLabelText('Valor (R$)');
-    await user.type(campo, '50');
-    await user.click(screen.getByRole('button', { name: 'Solicitar saque' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('O valor passa do disponível (R$ 36,00).');
-    expect(api.solicitarSaque).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: 'Usar tudo' }));
-    expect(campo).toHaveValue('36,00');
-  });
-
-  it('profissional cancela o próprio pedido em análise', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.cancelarSaque).mockResolvedValue({ ...saquePendente, status: 'CANCELADO' });
-    logarComo(usuarioProfissional);
-    renderizarApp('/admin/financeiro?aba=caixa');
-
-    await user.click(await screen.findByRole('button', { name: 'Cancelar pedido' }));
-    expect(api.cancelarSaque).toHaveBeenCalledWith('sq1');
-    expect(await screen.findByText(/Pedido cancelado/)).toBeInTheDocument();
-  });
-
-  it('ADMIN vê pedidos e saldos e marca um pedido como pago em dinheiro', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.pagarSaque).mockResolvedValue({ ...saquePendente, status: 'PAGO', forma: 'DINHEIRO' });
+  it('registra uma retirada parcial e recarrega os saldos', async () => {
+    vi.mocked(api.registrarRetirada).mockResolvedValue({
+      id: 'r2', profissionalId: 'p1', valor: '30.00', observacao: 'Pix', registradaEm: '2026-12-06T12:00:00.000Z', saldo: '20.00',
+    });
     logarComo(usuarioAdmin);
-    renderizarApp('/admin/financeiro?aba=caixa');
+    const usuario = await abrirCaixa('Caixa dos profissionais');
+    const ana = within(await cartaoDe('Ana'));
 
-    const pedidos = (await screen.findByRole('heading', { name: 'Pedidos de saque (1)' })).closest('section')!;
-    await user.click(within(pedidos).getByRole('button', { name: 'Pagar' }));
-    await user.selectOptions(within(pedidos).getByLabelText('Forma de pagamento'), 'DINHEIRO');
-    await user.click(within(pedidos).getByRole('button', { name: 'Confirmar pagamento' }));
+    await usuario.click(ana.getByRole('button', { name: 'Registrar retirada' }));
+    expect(ana.getByText(/Disponível: R\$ 50,00/)).toBeInTheDocument();
+    await usuario.type(ana.getByLabelText('Valor da retirada'), '30,00');
+    await usuario.type(ana.getByLabelText('Observação (opcional)'), 'Pix');
+    await usuario.click(ana.getByRole('button', { name: 'Confirmar retirada' }));
 
-    expect(api.pagarSaque).toHaveBeenCalledWith('sq1', 'DINHEIRO');
-    expect(await screen.findByText('Saque de R$ 30,00 para Ana marcado como pago.')).toBeInTheDocument();
-    expect(api.obterVisaoGeralCaixa).toHaveBeenCalledTimes(2);
+    expect(api.registrarRetirada).toHaveBeenCalledWith('p1', { valor: 30, observacao: 'Pix' });
+    expect(await screen.findByText('Retirada de R$ 30,00 registrada para Ana. Saldo: R$ 20,00.')).toBeInTheDocument();
+    expect(api.listarCaixas).toHaveBeenCalledTimes(2);
   });
 
-  it('ADMIN só confirma a recusa com motivo', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.recusarSaque).mockResolvedValue({ ...saquePendente, status: 'RECUSADO' });
+  it('não deixa o saldo ficar negativo: valor acima do saldo, zero ou com 3 casas não chega à API', async () => {
     logarComo(usuarioAdmin);
-    renderizarApp('/admin/financeiro?aba=caixa');
+    const usuario = await abrirCaixa('Caixa dos profissionais');
+    const ana = within(await cartaoDe('Ana'));
+    await usuario.click(ana.getByRole('button', { name: 'Registrar retirada' }));
+    const campo = ana.getByLabelText('Valor da retirada');
+    const confirmar = ana.getByRole('button', { name: 'Confirmar retirada' });
 
-    await user.click(await screen.findByRole('button', { name: 'Recusar' }));
-    const confirmar = screen.getByRole('button', { name: 'Confirmar recusa' });
-    expect(confirmar).toBeDisabled();
-    await user.type(screen.getByLabelText('Motivo da recusa'), 'Aguardar o fechamento');
-    await user.click(confirmar);
-    expect(api.recusarSaque).toHaveBeenCalledWith('sq1', 'Aguardar o fechamento');
+    await usuario.type(campo, '50,01');
+    await usuario.click(confirmar);
+    expect(ana.getByText('O valor passa do saldo disponível (R$ 50,00).')).toBeInTheDocument();
+    await usuario.type(campo, '{backspace}');
+    expect(ana.queryByText('O valor passa do saldo disponível (R$ 50,00).')).not.toBeInTheDocument(); // some ao corrigir
+
+    await usuario.clear(campo);
+    await usuario.type(campo, '0');
+    await usuario.click(confirmar);
+    expect(ana.getByText('Informe um valor maior que zero.')).toBeInTheDocument();
+
+    await usuario.clear(campo);
+    await usuario.type(campo, '10,005');
+    await usuario.click(confirmar);
+    expect(ana.getByText('Use no máximo 2 casas decimais.')).toBeInTheDocument();
+
+    expect(api.registrarRetirada).not.toHaveBeenCalled();
   });
 
-  it('ADMIN repassa o saldo de quem tem disponível; sem saldo o botão fica desativado', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.repassarSaldo).mockResolvedValue({ ...saquePendente, id: 'sq3', valor: '36.00', status: 'PAGO', forma: 'PIX' });
+  it('"Usar saldo total" preenche o valor; recusa da API (saldo mudou) aparece na tela', async () => {
+    vi.mocked(api.registrarRetirada).mockRejectedValue(erroHttp(409, 'Saldo insuficiente: o caixa de Ana tem R$ 20,00 disponível.'));
     logarComo(usuarioAdmin);
-    renderizarApp('/admin/financeiro?aba=caixa');
+    const usuario = await abrirCaixa('Caixa dos profissionais');
+    const ana = within(await cartaoDe('Ana'));
+    await usuario.click(ana.getByRole('button', { name: 'Registrar retirada' }));
+    await usuario.click(ana.getByRole('button', { name: 'Usar saldo total' }));
+    expect(ana.getByLabelText('Valor da retirada')).toHaveValue('50,00');
 
-    const botoes = await screen.findAllByRole('button', { name: 'Repassar saldo' });
-    expect(botoes[1]).toBeDisabled(); // Beatriz sem saldo
-    await user.click(botoes[0]);
-    expect(screen.getByRole('group', { name: 'Confirmar repasse' })).toHaveTextContent('Repassar R$ 36,00 para Ana?');
-    await user.click(screen.getByRole('button', { name: 'Confirmar repasse' }));
-    expect(api.repassarSaldo).toHaveBeenCalledWith('p1', 'PIX');
-    expect(await screen.findByText('Repasse de R$ 36,00 para Ana registrado.')).toBeInTheDocument();
+    await usuario.click(ana.getByRole('button', { name: 'Confirmar retirada' }));
+    expect(api.registrarRetirada).toHaveBeenCalledWith('p1', { valor: 50, observacao: null });
+    expect(await ana.findByText('Saldo insuficiente: o caixa de Ana tem R$ 20,00 disponível.')).toBeInTheDocument();
+  });
+
+  it('extrato mostra comissões por dia e retiradas; excluir uma retirada pede confirmação', async () => {
+    vi.mocked(api.excluirRetirada).mockResolvedValue();
+    logarComo(usuarioAdmin);
+    const usuario = await abrirCaixa('Caixa dos profissionais');
+    const ana = within(await cartaoDe('Ana'));
+
+    await usuario.click(ana.getByRole('button', { name: 'Ver extrato' }));
+    expect(api.obterExtratoCaixa).toHaveBeenCalledWith('p1');
+    const extrato = within(await ana.findByRole('list', { name: 'Extrato de Ana' }));
+    expect(extrato.getByText('+ R$ 44,00')).toBeInTheDocument();
+    expect(extrato.getByText(/2 atendimentos/)).toBeInTheDocument();
+    expect(extrato.getByText('− R$ 50,00')).toBeInTheDocument();
+    expect(extrato.getByText(/Pix parcial/)).toBeInTheDocument();
+
+    await usuario.click(extrato.getByRole('button', { name: 'Excluir retirada' }));
+    expect(api.excluirRetirada).not.toHaveBeenCalled();
+    await usuario.click(extrato.getByRole('button', { name: 'Sim, excluir' }));
+    expect(api.excluirRetirada).toHaveBeenCalledWith('r1');
+    expect(await screen.findByText('Retirada excluída. O valor voltou ao saldo de Ana.')).toBeInTheDocument();
+  });
+
+  it('PROFISSIONAL vê o próprio caixa e extrato, sem registrar nem excluir retiradas', async () => {
+    vi.mocked(api.listarCaixas).mockResolvedValue([caixasExemplo[0]]);
+    logarComo(usuarioProfissional);
+    await abrirCaixa('Meu caixa');
+
+    const ana = within(await cartaoDe('Ana'));
+    expect(ana.getByText('R$ 50,00', { selector: 'p' })).toBeInTheDocument();
+    expect(await ana.findByRole('list', { name: 'Extrato de Ana' })).toBeInTheDocument();
+    expect(screen.queryByText('Total a pagar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar retirada' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Excluir retirada' })).not.toBeInTheDocument();
   });
 });

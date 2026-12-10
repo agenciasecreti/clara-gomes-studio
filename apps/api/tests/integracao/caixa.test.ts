@@ -3,33 +3,29 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { app, type Cenario, criarCenario, novoAgendamento, prisma, proximaData, tokenDe } from '../helpers.js';
 
 /**
- * Caixa individual do profissional (L28).
- * Pé e Mão = R$ 55,00 → comissão da Ana = R$ 22,00 por atendimento concluído (RN02).
+ * Issue #24 — caixa por profissional: as comissões (40%) acumulam dia a dia e a proprietária
+ * registra retiradas (pagamentos) totais ou parciais. O saldo nunca fica negativo.
  */
 let c: Cenario;
 let admin: string;
 let ana: string;
 const segunda = proximaData(1);
+const terca = proximaData(2);
 
-const comToken = (token: string) => ({
-  get: (url: string) => request(app).get(`/api${url}`).set('Authorization', `Bearer ${token}`),
-  post: (url: string, corpo: object = {}) => request(app).post(`/api${url}`).set('Authorization', `Bearer ${token}`).send(corpo),
-});
+const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-/** Reserva e conclui um Pé e Mão; devolve o id. */
-async function concluir(hora: string, profissionalId = c.profissionais.ana.id, status = 'CONCLUIDO') {
-  const r = await request(app)
-    .post('/api/publico/agendamentos')
-    .send(novoAgendamento({ servicoId: c.servicos.peEMao.id, data: segunda, hora, profissionalId }));
+/** Agenda e conclui (= pago) um atendimento; devolve o id. */
+async function concluir(servicoId: string, data: string, hora: string, profissionalId: string) {
+  const r = await request(app).post('/api/publico/agendamentos').send(novoAgendamento({ servicoId, data, hora, profissionalId }));
   expect(r.status).toBe(201);
-  if (status !== 'PENDENTE') {
-    const s = await request(app).patch(`/api/agendamentos/${r.body.id}/status`).set('Authorization', `Bearer ${admin}`).send({ status });
-    expect(s.status).toBe(200);
-  }
+  const s = await request(app).patch(`/api/agendamentos/${r.body.id}/status`).set(auth(admin)).send({ status: 'CONCLUIDO' });
+  expect(s.status).toBe(200);
   return r.body.id as string;
 }
-
-const caixaDaAna = async (token = ana) => (await comToken(token).get(`/caixa/profissionais/${c.profissionais.ana.id}`)).body;
+const retirar = (profissionalId: string, corpo: object, token = admin) =>
+  request(app).post(`/api/financeiro/caixas/${profissionalId}/retiradas`).set(auth(token)).send(corpo);
+const extrato = (profissionalId: string, token = admin) =>
+  request(app).get(`/api/financeiro/caixas/${profissionalId}/extrato`).set(auth(token));
 
 beforeEach(async () => {
   c = await criarCenario();
@@ -40,114 +36,101 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('Caixa do profissional (L28)', () => {
-  it('CT-31: saldo acumula só as comissões dos atendimentos concluídos', async () => {
-    await concluir('08:30');
-    await concluir('10:00');
-    await concluir('14:00', c.profissionais.ana.id, 'PENDENTE');
-    await concluir('15:00', c.profissionais.ana.id, 'CANCELADO');
-    await concluir('08:30', c.profissionais.beatriz.id);
+describe('Caixa do profissional (issue #24)', () => {
+  it('CT-32: o saldo acumula as comissões de vários dias; pendentes não entram', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id); // 22,00
+    await concluir(c.servicos.peEMao.id, segunda, '10:00', c.profissionais.ana.id); // 22,00
+    await concluir(c.servicos.esmaltacao.id, terca, '09:00', c.profissionais.ana.id); // 14,00
+    await request(app)
+      .post('/api/publico/agendamentos')
+      .send(novoAgendamento({ servicoId: c.servicos.peEMao.id, data: terca, hora: '11:00', profissionalId: c.profissionais.ana.id }));
 
-    const caixa = await caixaDaAna();
-    expect(caixa).toMatchObject({ totalCreditos: '44.00', totalPago: '0.00', saldo: '44.00', emAberto: '0.00', disponivel: '44.00' });
-    expect(caixa.extrato).toHaveLength(2);
-    expect(caixa.extrato[0]).toMatchObject({ tipo: 'CREDITO', descricao: 'Pé e Mão', valor: '22.00', valorServico: '55.00' });
+    const r = await request(app).get('/api/financeiro/caixas').set(auth(admin));
+    expect(r.status).toBe(200);
+    const daAna = r.body.find((x: { profissional: { id: string } }) => x.profissional.id === c.profissionais.ana.id);
+    expect(daAna).toMatchObject({ totalComissoes: '58.00', totalRetiradas: '0.00', saldo: '58.00' });
+    const daBeatriz = r.body.find((x: { profissional: { id: string } }) => x.profissional.id === c.profissionais.beatriz.id);
+    expect(daBeatriz).toMatchObject({ saldo: '0.00' });
 
-    const geral = (await comToken(admin).get('/caixa')).body;
-    const linha = (nome: string) => geral.profissionais.find((p: { profissional: { nome: string } }) => p.profissional.nome === nome);
-    expect(linha('Ana').saldo).toBe('44.00');
-    expect(linha('Beatriz').saldo).toBe('22.00');
-    expect(linha('Juliana').saldo).toBe('0.00');
+    const e = await extrato(c.profissionais.ana.id);
+    expect(e.status).toBe(200);
+    expect(e.body.saldo).toBe('58.00');
+    expect(e.body.movimentos).toEqual([
+      expect.objectContaining({ tipo: 'COMISSAO', data: terca, atendimentos: 1, valor: '14.00' }),
+      expect.objectContaining({ tipo: 'COMISSAO', data: segunda, atendimentos: 2, valor: '44.00' }),
+    ]);
   });
 
-  it('CT-32: saque parcial reserva o valor; pedido acima do disponível é recusado (422)', async () => {
-    await concluir('08:30');
-    await concluir('10:00');
+  it('CT-33: retirada parcial reduz o saldo e o restante continua disponível', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id);
+    await concluir(c.servicos.peEMao.id, terca, '09:00', c.profissionais.ana.id); // 44,00 no total
 
-    const pedido = await comToken(ana).post('/caixa/saques', { valor: 30, observacao: 'Pix' });
-    expect(pedido.status).toBe(201);
-    expect(pedido.body).toMatchObject({ valor: '30.00', status: 'SOLICITADO' });
-    expect(await caixaDaAna()).toMatchObject({ saldo: '44.00', emAberto: '30.00', disponivel: '14.00' });
-
-    const demais = await comToken(ana).post('/caixa/saques', { valor: 14.01 });
-    expect(demais.status).toBe(422);
-    expect((await comToken(ana).post('/caixa/saques', { valor: 14 })).status).toBe(201);
-    expect((await caixaDaAna()).disponivel).toBe('0.00');
-  });
-
-  it('CT-33: pedidos simultâneos não ultrapassam o saldo (lock por profissional)', async () => {
-    await concluir('08:30');
-    await concluir('10:00'); // saldo 44,00
-    const respostas = await Promise.all(Array.from({ length: 4 }, () => comToken(ana).post('/caixa/saques', { valor: 30 })));
-    expect(respostas.map((r) => r.status).sort()).toEqual([201, 422, 422, 422]);
-    expect(await prisma.saque.count()).toBe(1);
-  });
-
-  it('CT-34: pagar baixa o saldo; recusar e cancelar devolvem ao disponível; não decide duas vezes', async () => {
-    await concluir('08:30');
-    await concluir('10:00');
-    const primeiro = (await comToken(ana).post('/caixa/saques', { valor: 20 })).body;
-
-    const pago = await comToken(admin).post(`/caixa/saques/${primeiro.id}/pagar`, { forma: 'PIX' });
-    expect(pago.status).toBe(200);
-    expect(pago.body).toMatchObject({ status: 'PAGO', forma: 'PIX', decididoPor: { nome: 'Admin Teste' } });
-    expect(await caixaDaAna()).toMatchObject({ totalPago: '20.00', saldo: '24.00', emAberto: '0.00', disponivel: '24.00' });
-    expect((await comToken(admin).post(`/caixa/saques/${primeiro.id}/recusar`, { motivo: 'teste' })).status).toBe(409);
-
-    const segundo = (await comToken(ana).post('/caixa/saques', { valor: 10 })).body;
-    const recusado = await comToken(admin).post(`/caixa/saques/${segundo.id}/recusar`, { motivo: 'Aguardar o fechamento' });
-    expect(recusado.body).toMatchObject({ status: 'RECUSADO', observacao: 'Aguardar o fechamento' });
-
-    const terceiro = (await comToken(ana).post('/caixa/saques', { valor: 24 })).body;
-    expect((await caixaDaAna()).disponivel).toBe('0.00');
-    expect((await comToken(ana).post(`/caixa/saques/${terceiro.id}/cancelar`)).body.status).toBe('CANCELADO');
-    expect(await caixaDaAna()).toMatchObject({ saldo: '24.00', disponivel: '24.00' });
-
-    const extrato = (await caixaDaAna()).extrato;
-    expect(extrato.filter((e: { tipo: string }) => e.tipo === 'SAQUE')).toHaveLength(3);
-  });
-
-  it('CT-35: repassar saldo registra um saque PAGO com todo o disponível', async () => {
-    await concluir('08:30');
-    await concluir('10:00');
-    await comToken(ana).post('/caixa/saques', { valor: 4 }); // em aberto: fica fora do repasse
-
-    const r = await comToken(admin).post(`/caixa/profissionais/${c.profissionais.ana.id}/repassar`, { forma: 'DINHEIRO', observacao: 'Fechamento semanal' });
+    const r = await retirar(c.profissionais.ana.id, { valor: '30.00', observacao: 'Pix parcial' });
     expect(r.status).toBe(201);
-    expect(r.body).toMatchObject({ valor: '40.00', status: 'PAGO', forma: 'DINHEIRO' });
-    expect(await caixaDaAna()).toMatchObject({ saldo: '4.00', emAberto: '4.00', disponivel: '0.00' });
+    expect(r.body).toMatchObject({ valor: '30.00', observacao: 'Pix parcial', saldo: '14.00' });
 
-    const semSaldo = await comToken(admin).post(`/caixa/profissionais/${c.profissionais.ana.id}/repassar`, { forma: 'PIX' });
-    expect(semSaldo.status).toBe(422);
+    const e = await extrato(c.profissionais.ana.id);
+    expect(e.body).toMatchObject({ totalComissoes: '44.00', totalRetiradas: '30.00', saldo: '14.00' });
+    expect(e.body.movimentos.find((m: { tipo: string }) => m.tipo === 'RETIRADA')).toMatchObject({ tipo: 'RETIRADA', valor: '30.00', observacao: 'Pix parcial', registradaPor: 'Admin Teste' });
+
+    // Retirar exatamente o restante zera o caixa.
+    expect((await retirar(c.profissionais.ana.id, { valor: 14 })).body.saldo).toBe('0.00');
   });
 
-  it('CT-36: permissões — profissional só vê e pede o próprio caixa; decidir é só da ADMIN', async () => {
-    await concluir('08:30');
-    const pedido = (await comToken(ana).post('/caixa/saques', { valor: 10 })).body;
+  it('CT-34: retirada maior que o saldo é recusada (409) e o saldo não fica negativo', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id); // 22,00
 
-    expect((await request(app).get('/api/caixa')).status).toBe(401);
-    expect((await comToken(ana).get('/caixa')).status).toBe(403);
-    expect((await comToken(ana).get(`/caixa/profissionais/${c.profissionais.beatriz.id}`)).status).toBe(403);
-    expect((await comToken(ana).post(`/caixa/saques/${pedido.id}/pagar`, { forma: 'PIX' })).status).toBe(403);
-    expect((await comToken(ana).post(`/caixa/saques/${pedido.id}/recusar`, { motivo: 'nada' })).status).toBe(403);
-    expect((await comToken(ana).post(`/caixa/profissionais/${c.profissionais.ana.id}/repassar`, { forma: 'PIX' })).status).toBe(403);
-    // ADMIN sem vínculo de profissional não pede saque nem cancela pedido alheio
-    expect((await comToken(admin).post('/caixa/saques', { valor: 1 })).status).toBe(403);
-    expect((await comToken(admin).post(`/caixa/saques/${pedido.id}/cancelar`)).status).toBe(403);
-    // ADMIN vê o caixa de qualquer um e o pedido pendente
-    expect((await caixaDaAna(admin)).emAberto).toBe('10.00');
-    expect((await comToken(admin).get('/caixa')).body.pendentes).toHaveLength(1);
+    const r = await retirar(c.profissionais.ana.id, { valor: '22.01' });
+    expect(r.status).toBe(409);
+    expect(r.body.erro).toMatch(/saldo.*22,00/i);
+
+    const semSaldo = await retirar(c.profissionais.beatriz.id, { valor: '1.00' });
+    expect(semSaldo.status).toBe(409);
+    expect((await extrato(c.profissionais.ana.id)).body.saldo).toBe('22.00');
   });
 
-  it('valida valor e dados da decisão (400) e responde 404 para ids inexistentes', async () => {
-    await concluir('08:30');
-    expect((await comToken(ana).post('/caixa/saques', { valor: 0 })).status).toBe(400);
-    expect((await comToken(ana).post('/caixa/saques', { valor: -5 })).status).toBe(400);
-    expect((await comToken(ana).post('/caixa/saques', { valor: 1.234 })).status).toBe(400);
-    const pedido = (await comToken(ana).post('/caixa/saques', { valor: 10 })).body;
-    expect((await comToken(admin).post(`/caixa/saques/${pedido.id}/pagar`, { forma: 'CHEQUE' })).status).toBe(400);
-    expect((await comToken(admin).post(`/caixa/saques/${pedido.id}/recusar`, {})).status).toBe(400);
-    expect((await comToken(admin).post('/caixa/saques/nao-existe/pagar', { forma: 'PIX' })).status).toBe(404);
-    expect((await comToken(admin).get('/caixa/profissionais/nao-existe')).status).toBe(404);
+  it('CT-35: duas retiradas simultâneas não ultrapassam o saldo (trava por profissional)', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id); // 22,00
+
+    const respostas = await Promise.all([
+      retirar(c.profissionais.ana.id, { valor: '15.00' }),
+      retirar(c.profissionais.ana.id, { valor: '15.00' }),
+    ]);
+    expect(respostas.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect((await extrato(c.profissionais.ana.id)).body.saldo).toBe('7.00');
+  });
+
+  it('valor inválido (zero, negativo, 3 casas) é recusado com 400', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id);
+    for (const valor of [0, -5, '1.005', 'abc']) {
+      expect((await retirar(c.profissionais.ana.id, { valor })).status).toBe(400);
+    }
+    expect((await retirar('00000000-0000-0000-0000-000000000000', { valor: 1 })).status).toBe(404);
+  });
+
+  it('excluir uma retirada lançada por engano devolve o valor ao saldo', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id);
+    const r = await retirar(c.profissionais.ana.id, { valor: '20.00' });
+    const d = await request(app).delete(`/api/financeiro/retiradas/${r.body.id}`).set(auth(admin));
+    expect(d.status).toBe(204);
+    expect((await extrato(c.profissionais.ana.id)).body.saldo).toBe('22.00');
+    expect((await request(app).delete(`/api/financeiro/retiradas/${r.body.id}`).set(auth(admin))).status).toBe(404);
+  });
+
+  it('CT-36: PROFISSIONAL vê só o próprio caixa e não registra nem exclui retiradas', async () => {
+    await concluir(c.servicos.peEMao.id, segunda, '09:00', c.profissionais.ana.id);
+    await concluir(c.servicos.limpezaPele.id, segunda, '09:00', c.profissionais.juliana.id);
+    const r = await retirar(c.profissionais.ana.id, { valor: '10.00' });
+
+    const lista = await request(app).get('/api/financeiro/caixas').set(auth(ana));
+    expect(lista.status).toBe(200);
+    expect(lista.body).toHaveLength(1);
+    expect(lista.body[0]).toMatchObject({ profissional: { nome: 'Ana' }, saldo: '12.00' });
+
+    expect((await extrato(c.profissionais.ana.id, ana)).status).toBe(200);
+    expect((await extrato(c.profissionais.juliana.id, ana)).status).toBe(403);
+    expect((await retirar(c.profissionais.ana.id, { valor: '1.00' }, ana)).status).toBe(403);
+    expect((await request(app).delete(`/api/financeiro/retiradas/${r.body.id}`).set(auth(ana))).status).toBe(403);
+    expect((await request(app).get('/api/financeiro/caixas')).status).toBe(401);
   });
 });

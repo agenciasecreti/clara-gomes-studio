@@ -11,14 +11,14 @@ import type {
   DadosProfissional,
   DadosServico,
   Disponibilidade,
-  FormaPagamento,
+  ExtratoCaixa,
   NovoAgendamento,
   NovoStatus,
   Profissional,
   ProfissionalPublico,
   RespostaLogin,
   ResumoRelatorios,
-  Saque,
+  RetiradaRegistrada,
   Servico,
   ServicoPublico,
   Usuario,
@@ -101,6 +101,11 @@ export async function obterUsuarioAtual(): Promise<Usuario> {
   return data.usuario;
 }
 
+/** Troca a senha do próprio usuário (issue #12). Senha atual errada → 400, sem derrubar a sessão. */
+export async function alterarSenha(senhaAtual: string, novaSenha: string): Promise<void> {
+  await http.patch('/auth/senha', { senhaAtual, novaSenha });
+}
+
 // ---------- Agenda e financeiro ----------
 
 export async function obterAgenda(data: string, profissionalId?: string | null): Promise<Agenda> {
@@ -124,44 +129,28 @@ export async function obterResumoRelatorios(data: string): Promise<ResumoRelator
   return resposta.data;
 }
 
-// ---------- Caixa do profissional (L28) ----------
+// ---------- Caixa por profissional (issue #24) ----------
 
-export async function obterVisaoGeralCaixa(): Promise<VisaoGeralCaixa> {
-  const resposta = await http.get<VisaoGeralCaixa>('/caixa');
+export async function listarCaixas(): Promise<CaixaProfissional[]> {
+  const resposta = await http.get<CaixaProfissional[]>('/financeiro/caixas');
   return resposta.data;
 }
 
-export async function obterCaixaProfissional(profissionalId: string): Promise<CaixaProfissional> {
-  const resposta = await http.get<CaixaProfissional>(`/caixa/profissionais/${encodeURIComponent(profissionalId)}`);
+export async function obterExtratoCaixa(profissionalId: string): Promise<ExtratoCaixa> {
+  const resposta = await http.get<ExtratoCaixa>(`/financeiro/caixas/${encodeURIComponent(profissionalId)}/extrato`);
   return resposta.data;
 }
 
-export async function solicitarSaque(valor: number, observacao?: string): Promise<Saque> {
-  const resposta = await http.post<Saque>('/caixa/saques', { valor, observacao: observacao || undefined });
+export async function registrarRetirada(
+  profissionalId: string,
+  dados: { valor: number; observacao: string | null },
+): Promise<RetiradaRegistrada> {
+  const resposta = await http.post<RetiradaRegistrada>(`/financeiro/caixas/${encodeURIComponent(profissionalId)}/retiradas`, dados);
   return resposta.data;
 }
 
-export async function cancelarSaque(id: string): Promise<Saque> {
-  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/cancelar`);
-  return resposta.data;
-}
-
-export async function pagarSaque(id: string, forma: FormaPagamento, observacao?: string): Promise<Saque> {
-  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/pagar`, { forma, observacao: observacao || undefined });
-  return resposta.data;
-}
-
-export async function recusarSaque(id: string, motivo: string): Promise<Saque> {
-  const resposta = await http.post<Saque>(`/caixa/saques/${encodeURIComponent(id)}/recusar`, { motivo });
-  return resposta.data;
-}
-
-export async function repassarSaldo(profissionalId: string, forma: FormaPagamento, observacao?: string): Promise<Saque> {
-  const resposta = await http.post<Saque>(`/caixa/profissionais/${encodeURIComponent(profissionalId)}/repassar`, {
-    forma,
-    observacao: observacao || undefined,
-  });
-  return resposta.data;
+export async function excluirRetirada(id: string): Promise<void> {
+  await http.delete(`/financeiro/retiradas/${encodeURIComponent(id)}`);
 }
 
 // ---------- Serviços (US05) ----------

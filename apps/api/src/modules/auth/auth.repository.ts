@@ -7,4 +7,7 @@ export const authRepository = {
   buscarPorId(id: string) {
     return prisma.usuario.findUnique({ where: { id } });
   },
+  atualizarSenha(id: string, senhaHash: string) {
+    return prisma.usuario.update({ where: { id }, data: { senhaHash } });
+  },
 };

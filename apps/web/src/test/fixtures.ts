@@ -1,14 +1,5 @@
 // Dados FICTÍCIOS para testes (LGPD: nunca usar dados reais de clientes).
-import type {
-  AgendamentoCriado,
-  Agenda,
-  Balanco,
-  CaixaProfissional,
-  Saque,
-  ServicoPublico,
-  Usuario,
-  VisaoGeralCaixa,
-} from '../services/tipos';
+import type { AgendamentoCriado, Agenda, Balanco, CaixaProfissional, ExtratoCaixa, ServicoPublico, Usuario } from '../services/tipos';
 
 export const servicosPublicos: ServicoPublico[] = [
   { id: 's1', nome: 'Pé e Mão', categoria: 'Unhas', valor: '55.00', duracaoMinutos: 60 },
@@ -52,8 +43,22 @@ export const balancoPrototipo: Balanco = {
   caixaSalao: '138.00',
   totalRepasses: '92.00',
   repasses: [
-    { profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' }, atendimentos: 3, valor: '66.00' },
-    { profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética' }, atendimentos: 1, valor: '26.00' },
+    {
+      profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' },
+      atendimentos: 3,
+      valor: '66.00',
+      itens: [
+        { id: 'a1', hora: '08:30', cliente: { nome: 'Maria Silva' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+        { id: 'a2', hora: '10:00', cliente: { nome: 'Joana Souza' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+        { id: 'a3', hora: '14:00', cliente: { nome: 'Carla Lima' }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+      ],
+    },
+    {
+      profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética' },
+      atendimentos: 1,
+      valor: '26.00',
+      itens: [{ id: 'a4', hora: '09:00', cliente: { nome: 'Paula Reis' }, servico: { nome: 'Limpeza de Pele' }, valor: '65.00', comissao: '26.00' }],
+    },
   ],
 };
 
@@ -100,48 +105,26 @@ export function erroHttp(status: number, erro = 'Erro'): Error {
   });
 }
 
-/** Caixa fictício da Ana (L28): 3 × R$ 22,00 de comissão e um saque de R$ 30,00 em análise. */
-export const caixaAna: CaixaProfissional = {
-  profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure', ativo: true },
-  totalCreditos: '66.00',
-  totalPago: '0.00',
-  saldo: '66.00',
-  emAberto: '30.00',
-  disponivel: '36.00',
-  extrato: [
+/** Caixa por profissional (issue #24): Ana acumulou R$ 100,00 e já recebeu R$ 50,00. */
+export const caixasExemplo: CaixaProfissional[] = [
+  { profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure', ativo: true }, totalComissoes: '100.00', totalRetiradas: '50.00', saldo: '50.00' },
+  { profissional: { id: 'p2', nome: 'Juliana', funcao: 'Estética', ativo: true }, totalComissoes: '26.00', totalRetiradas: '0.00', saldo: '26.00' },
+  { profissional: { id: 'p3', nome: 'Beatriz', funcao: 'Manicure', ativo: true }, totalComissoes: '0.00', totalRetiradas: '0.00', saldo: '0.00' },
+];
+
+export const extratoAna: ExtratoCaixa = {
+  ...caixasExemplo[0],
+  movimentos: [
     {
-      tipo: 'SAQUE',
-      id: 'sq1',
-      data: '2026-12-05T20:00:00.000Z',
-      profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' },
-      valor: '30.00',
-      status: 'SOLICITADO',
-      forma: null,
-      observacao: 'Pix na chave cadastrada',
-      solicitadoEm: '2026-12-05T20:00:00.000Z',
-      decididoEm: null,
-      decididoPor: null,
+      tipo: 'RETIRADA',
+      id: 'r1',
+      data: '2026-12-05',
+      registradaEm: '2026-12-05T21:00:00.000Z',
+      valor: '50.00',
+      observacao: 'Pix parcial',
+      registradaPor: 'Clara',
     },
-    { tipo: 'CREDITO', id: 'ag1', data: '2026-12-05T18:00:00.000Z', descricao: 'Pé e Mão', valor: '22.00', valorServico: '55.00' },
+    { tipo: 'COMISSAO', data: '2026-12-05', atendimentos: 2, valor: '44.00' },
+    { tipo: 'COMISSAO', data: '2026-12-04', atendimentos: 3, valor: '56.00' },
   ],
-};
-
-export const saquePendente: Saque = {
-  id: 'sq1',
-  profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure' },
-  valor: '30.00',
-  status: 'SOLICITADO',
-  forma: null,
-  observacao: 'Pix na chave cadastrada',
-  solicitadoEm: '2026-12-05T20:00:00.000Z',
-  decididoEm: null,
-  decididoPor: null,
-};
-
-export const visaoGeralCaixa: VisaoGeralCaixa = {
-  profissionais: [
-    { profissional: { id: 'p1', nome: 'Ana', funcao: 'Manicure', ativo: true }, totalCreditos: '66.00', totalPago: '0.00', saldo: '66.00', emAberto: '30.00', disponivel: '36.00' },
-    { profissional: { id: 'p2', nome: 'Beatriz', funcao: 'Manicure', ativo: true }, totalCreditos: '0.00', totalPago: '0.00', saldo: '0.00', emAberto: '0.00', disponivel: '0.00' },
-  ],
-  pendentes: [saquePendente],
 };

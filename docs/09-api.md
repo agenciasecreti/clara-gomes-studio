@@ -47,6 +47,14 @@ Domingo, feriado ou dia passado → `horarios: []`.
 ### `GET /auth/me`
 Header `Authorization: Bearer <token>` → `{ "usuario": { ... } }`.
 
+### `PATCH /auth/senha`
+Troca a senha do **próprio** usuário logado (ADMIN ou PROFISSIONAL). Issue #12.
+Header `Authorization: Bearer <token>` · `{ "senhaAtual": "...", "novaSenha": "..." }` → `204` sem corpo.
+- `400` senha atual incorreta (`"Senha atual incorreta"`), nova senha com menos de 8 ou mais de 72 caracteres, ou igual à atual. A senha atual errada devolve **400, não 401**, para o front não encerrar a sessão de quem só errou a digitação.
+- `401` sem token ou usuário inativo.
+- `429` mais de 10 tentativas em 15 minutos pelo mesmo IP.
+- O token em uso continua válido até expirar (`JWT_EXPIRES_IN`).
+
 ## Área administrativa (header `Authorization: Bearer <token>`)
 
 | Rota | Papel | Descrição |
@@ -55,6 +63,10 @@ Header `Authorization: Bearer <token>` → `{ "usuario": { ... } }`.
 | `PATCH /agendamentos/:id/status` | ADMIN | `{ "status": "CONFIRMADO" \| "CONCLUIDO" \| "CANCELADO" \| "NAO_COMPARECEU" }` |
 | `GET /financeiro/balanco?data=` | ADMIN (todos) · PROFISSIONAL (só o próprio repasse) | Balanço do dia (US04, RN02) |
 | `GET /relatorios/resumo?data=` | ADMIN | Relatórios básicos (RF07) |
+| `GET /financeiro/caixas` | ADMIN (todos) · PROFISSIONAL (só o próprio) | Saldo do caixa de cada profissional (issue #24) |
+| `GET /financeiro/caixas/:profissionalId/extrato` | ADMIN · PROFISSIONAL (só o próprio; outro → 403) | Comissões por dia e retiradas |
+| `POST /financeiro/caixas/:profissionalId/retiradas` | ADMIN | Registra retirada (pagamento ao profissional); `{ "valor": 50, "observacao": "Pix" }` |
+| `DELETE /financeiro/retiradas/:id` | ADMIN | Exclui retirada lançada por engano (o valor volta ao saldo) |
 | `GET/POST /servicos`, `PUT/DELETE /servicos/:id` | ADMIN | Catálogo (US05); `DELETE` inativa |
 | `GET /profissionais` | ADMIN e PROFISSIONAL (leitura) | Lista com serviços que prestam e horários (RF03, PB-03) |
 | `POST /profissionais`, `PUT/DELETE /profissionais/:id` | ADMIN | Cadastro; `DELETE` inativa |
@@ -82,9 +94,13 @@ Itens ordenados por `hora`. Status: `PENDENTE`, `CONFIRMADO`, `CONCLUIDO`, `CANC
 ```json
 { "data": "2026-12-05", "percentualComissao": "40.00",
   "totalRecebido": "230.00", "caixaSalao": "138.00", "totalRepasses": "92.00",
-  "repasses": [{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure" }, "atendimentos": 3, "valor": "66.00" }] }
+  "repasses": [{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure" }, "atendimentos": 3, "valor": "66.00",
+                 "itens": [{ "id": "uuid", "hora": "08:30", "cliente": { "nome": "Maria Silva" },
+                             "servico": { "nome": "Pé e Mão" }, "valor": "55.00", "comissao": "22.00" }] }] }
 ```
-Só entram agendamentos `CONCLUIDO` do dia.
+Só entram agendamentos `CONCLUIDO` do dia. `itens` (issue #26) lista os atendimentos de cada profissional em ordem de horário. O cliente aparece só com o **nome**, sem WhatsApp (LGPD), e a soma de `comissao` é o `valor` do repasse.
+
+Na tela, os filtros ficam na URL: `/admin/financeiro?data=YYYY-MM-DD&profissional=<id>` abre o Balanço do dia naquela data, só com aquele profissional e já detalhado. `?aba=caixa` abre o caixa. É assim que o extrato do caixa leva ao detalhe do dia.
 
 ### `GET /relatorios/resumo` — resposta
 ```json
@@ -94,19 +110,34 @@ Só entram agendamentos `CONCLUIDO` do dia.
 ```
 `servicosMaisVendidos` considera os agendamentos concluídos nos 30 dias até `data`.
 
-### Caixa do profissional (L28)
+### Caixa por profissional (issue #24)
 
-| Método e rota | Quem | Corpo | Resposta |
-|---|---|---|---|
-| `GET /caixa` | ADMIN | — | `{ profissionais: [{ profissional, totalCreditos, totalPago, saldo, emAberto, disponivel }], pendentes: [Saque] }` |
-| `GET /caixa/profissionais/:id` | ADMIN ou o próprio profissional | — | totais acima + `profissional` + `extrato` (até 30 itens, mais recentes primeiro) |
-| `POST /caixa/saques` | profissional (do próprio caixa) | `{ "valor": 30, "observacao"?: "..." }` | `201` Saque `SOLICITADO`; `422` se passar do disponível |
-| `POST /caixa/saques/:id/cancelar` | o próprio profissional | — | Saque `CANCELADO` |
-| `POST /caixa/saques/:id/pagar` | ADMIN | `{ "forma": "PIX" \| "DINHEIRO", "observacao"?: "..." }` | Saque `PAGO` |
-| `POST /caixa/saques/:id/recusar` | ADMIN | `{ "motivo": "..." }` | Saque `RECUSADO` (motivo em `observacao`) |
-| `POST /caixa/profissionais/:id/repassar` | ADMIN | `{ "forma": ..., "observacao"?: ... }` | `201` Saque `PAGO` com todo o disponível; `422` se não houver saldo |
+**Saldo = Σ `comissao_prof` dos agendamentos `CONCLUIDO` − Σ retiradas.** É calculado por agregação (L06), sem tabela de fechamento. Como `CONCLUIDO` é estado final, as entradas só crescem, e a única saída é a retirada. Por isso o saldo **nunca fica negativo**.
 
-Saque: `{ id, profissional: { id, nome, funcao }, valor: "30.00", status, forma, observacao, solicitadoEm, decididoEm, decididoPor: { id, nome } | null }`. Item do extrato: `{ tipo: "CREDITO", id, data, descricao, valor, valorServico }` ou `{ tipo: "SAQUE", data, ...Saque }`. Decidir um pedido que já não está `SOLICITADO` responde `409`. `saldo = totalCreditos − totalPago`; `disponivel = saldo − emAberto`.
+`GET /financeiro/caixas` — resposta. Lista os profissionais ativos; um inativo só aparece se ainda tiver saldo.
+```json
+[{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure", "ativo": true },
+   "totalComissoes": "100.00", "totalRetiradas": "50.00", "saldo": "50.00" }]
+```
+
+`GET /financeiro/caixas/:profissionalId/extrato` — resposta. As comissões vêm agrupadas pelo dia do atendimento e as retiradas pela data em que foram registradas, do mais recente para o mais antigo:
+```json
+{ "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure", "ativo": true },
+  "totalComissoes": "100.00", "totalRetiradas": "50.00", "saldo": "50.00",
+  "movimentos": [
+    { "tipo": "RETIRADA", "id": "uuid", "data": "2026-12-05", "registradaEm": "2026-12-05T21:00:00.000Z",
+      "valor": "50.00", "observacao": "Pix parcial", "registradaPor": "Clara" },
+    { "tipo": "COMISSAO", "data": "2026-12-05", "atendimentos": 2, "valor": "44.00" }] }
+```
+
+`POST /financeiro/caixas/:profissionalId/retiradas`:
+- **Corpo:** `valor` maior que zero, com até 2 casas, e `observacao` opcional de até 200 caracteres.
+- **201:** `{ "id", "profissionalId", "valor", "observacao", "registradaEm", "saldo" }`, em que `saldo` já é o valor depois da retirada.
+- **409:** valor maior que o saldo, com `{ "erro": "Saldo insuficiente: o caixa de Ana tem R$ 22,00 disponível." }`.
+- **400:** valor inválido.
+- **404:** profissional inexistente.
+
+A gravação trava a linha do profissional (`SELECT ... FOR UPDATE`, mesmo padrão da L11) e recalcula o saldo antes de gravar. Assim, duas retiradas simultâneas não ultrapassam o saldo (CT-35).
 
 ### Serviços — corpo de `POST`/`PUT`
 ```json

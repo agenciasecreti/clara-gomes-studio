@@ -60,7 +60,7 @@ async function main() {
   }
 
   // Limpa na ordem das chaves estrangeiras
-  await prisma.saque.deleteMany();
+  await prisma.retirada.deleteMany();
   await prisma.notificacao.deleteMany();
   await prisma.agendamento.deleteMany();
   await prisma.cliente.deleteMany();

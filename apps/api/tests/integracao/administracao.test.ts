@@ -154,6 +154,23 @@ describe('US04 / RN02 — financeiro', () => {
     expect(daAna.body.repasses[0].valor).toBe('66.00');
   });
 
+  it('CT-37: balanço detalha os atendimentos de cada profissional (cliente, serviço, valor e comissão — issue #26)', async () => {
+    const primeiro = await agendar(c.servicos.peEMao.id, '10:00', c.profissionais.ana.id);
+    const segundo = await agendar(c.servicos.esmaltacao.id, '08:30', c.profissionais.ana.id);
+    await agendar(c.servicos.peEMao.id, '14:00', c.profissionais.ana.id); // pendente: fora do detalhe
+    for (const id of [primeiro, segundo]) expect((await mudarStatus(id, 'CONCLUIDO')).status).toBe(200);
+
+    const r = await request(app).get('/api/financeiro/balanco').query({ data: segunda }).set('Authorization', `Bearer ${admin}`);
+    const daAna = r.body.repasses[0];
+    expect(daAna).toMatchObject({ atendimentos: 2, valor: '36.00' });
+    expect(daAna.itens).toEqual([
+      { id: segundo, hora: '08:30', cliente: { nome: expect.stringMatching(/^Cliente Teste/) }, servico: { nome: 'Esmaltação' }, valor: '35.00', comissao: '14.00' },
+      { id: primeiro, hora: '10:00', cliente: { nome: expect.stringMatching(/^Cliente Teste/) }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+    ]);
+    // LGPD: o balanço não expõe o WhatsApp do cliente.
+    expect(JSON.stringify(r.body)).not.toMatch(/whatsapp|90000/i);
+  });
+
   it('transição de status inválida é recusada (422)', async () => {
     const id = await agendar(c.servicos.peEMao.id, '09:00', c.profissionais.ana.id);
     await mudarStatus(id, 'CONCLUIDO');
@@ -216,5 +233,38 @@ describe('US02 — agenda do dia', () => {
     expect(agendamentos).toHaveLength(1);
     expect(agendamentos[0].profissional.nome).toBe('Ana');
     expect(agendamentos[0].cliente.whatsapp).toBeUndefined();
+  });
+});
+
+describe('Troca de senha pelo próprio usuário (issue #12)', () => {
+  const trocar = (token: string | null, corpo: object) => {
+    const r = request(app).patch('/api/auth/senha');
+    if (token) r.set('Authorization', `Bearer ${token}`);
+    return r.send(corpo);
+  };
+  const login = (email: string, senha: string) => request(app).post('/api/auth/login').send({ email, senha });
+
+  it('troca a senha: a nova passa a valer e a antiga deixa de valer', async () => {
+    const r = await trocar(ana, { senhaAtual: 'senha-teste', novaSenha: 'nova-senha-123' });
+    expect(r.status).toBe(204);
+    expect((await login('ana@teste.local', 'nova-senha-123')).status).toBe(200);
+    expect((await login('ana@teste.local', 'senha-teste')).status).toBe(401);
+  });
+
+  it('senha atual errada responde 400 (não 401, que encerraria a sessão no front) e não troca', async () => {
+    const r = await trocar(admin, { senhaAtual: 'errada', novaSenha: 'nova-senha-123' });
+    expect(r.status).toBe(400);
+    expect(r.body.erro).toBe('Senha atual incorreta');
+    expect((await login('admin@teste.local', 'senha-teste')).status).toBe(200);
+  });
+
+  it('nova senha com menos de 8 caracteres ou igual à atual é recusada (400)', async () => {
+    expect((await trocar(admin, { senhaAtual: 'senha-teste', novaSenha: 'curta' })).status).toBe(400);
+    expect((await trocar(admin, { senhaAtual: 'senha-teste', novaSenha: 'senha-teste' })).status).toBe(400);
+    expect((await login('admin@teste.local', 'senha-teste')).status).toBe(200);
+  });
+
+  it('sem token responde 401', async () => {
+    expect((await trocar(null, { senhaAtual: 'senha-teste', novaSenha: 'nova-senha-123' })).status).toBe(401);
   });
 });

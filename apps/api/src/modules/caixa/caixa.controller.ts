@@ -3,63 +3,43 @@ import { rota } from '../../http/rota.js';
 import { autenticar, exigirPapel } from '../../middlewares/autenticacao.js';
 import { caixaService } from './caixa.service.js';
 
-/** Caixa individual do profissional (L28). Montado em '/caixa'; todas as rotas exigem login. */
+/**
+ * Caixa por profissional (issue #24). Montado em '/': autenticação por rota (DEF-01).
+ * ADMIN vê e movimenta todos os caixas; PROFISSIONAL só consulta o próprio.
+ */
 export const caixaRouter = Router();
-caixaRouter.use(autenticar);
 
-/** Saldos de todos e pedidos pendentes — somente ADMIN. */
 caixaRouter.get(
-  '/',
-  exigirPapel('ADMIN'),
-  rota(async (_req, res) => {
-    res.json(await caixaService.visaoGeral());
+  '/financeiro/caixas',
+  autenticar,
+  rota(async (req, res) => {
+    res.json(await caixaService.listar(req.usuario!));
   }),
 );
 
-/** Caixa e extrato de um profissional — ADMIN ou o próprio profissional. */
 caixaRouter.get(
-  '/profissionais/:id',
+  '/financeiro/caixas/:profissionalId/extrato',
+  autenticar,
   rota(async (req, res) => {
-    res.json(await caixaService.caixaDoProfissional(req.params.id, req.usuario!));
+    res.json(await caixaService.extrato(req.params.profissionalId, req.usuario!));
   }),
 );
 
-/** Repasse do saldo inteiro (fechamento por período) — somente ADMIN. */
 caixaRouter.post(
-  '/profissionais/:id/repassar',
+  '/financeiro/caixas/:profissionalId/retiradas',
+  autenticar,
   exigirPapel('ADMIN'),
   rota(async (req, res) => {
-    res.status(201).json(await caixaService.repassar(req.params.id, req.body, req.usuario!));
+    res.status(201).json(await caixaService.registrarRetirada(req.params.profissionalId, req.body, req.usuario!));
   }),
 );
 
-/** Pedido de saque — o profissional, do próprio caixa. */
-caixaRouter.post(
-  '/saques',
-  rota(async (req, res) => {
-    res.status(201).json(await caixaService.solicitar(req.body, req.usuario!));
-  }),
-);
-
-caixaRouter.post(
-  '/saques/:id/cancelar',
-  rota(async (req, res) => {
-    res.json(await caixaService.cancelar(req.params.id, req.usuario!));
-  }),
-);
-
-caixaRouter.post(
-  '/saques/:id/pagar',
+caixaRouter.delete(
+  '/financeiro/retiradas/:id',
+  autenticar,
   exigirPapel('ADMIN'),
   rota(async (req, res) => {
-    res.json(await caixaService.pagar(req.params.id, req.body, req.usuario!));
-  }),
-);
-
-caixaRouter.post(
-  '/saques/:id/recusar',
-  exigirPapel('ADMIN'),
-  rota(async (req, res) => {
-    res.json(await caixaService.recusar(req.params.id, req.body, req.usuario!));
+    await caixaService.removerRetirada(req.params.id);
+    res.status(204).end();
   }),
 );
