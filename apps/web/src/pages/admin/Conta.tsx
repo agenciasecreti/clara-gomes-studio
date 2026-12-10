@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Aviso } from '../../components/Aviso';
 import { Cabecalho } from '../../components/Cabecalho';
+import { CampoSenha } from '../../components/CampoSenha';
 import { classeBotaoPrimario, classeBotaoSecundario, classeCampo, classeRotulo } from '../../components/estilos';
 import { useAuth } from '../../contexts/AuthContext';
 import * as api from '../../services/api';
@@ -83,15 +84,22 @@ export function Conta() {
               <label htmlFor="senha-atual" className={classeRotulo}>
                 Senha atual
               </label>
-              <input id="senha-atual" type="password" autoComplete="current-password" className={classeCampo} value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} />
+              <CampoSenha
+                id="senha-atual"
+                nomeDoCampo="senha atual"
+                autoComplete="current-password"
+                className={classeCampo}
+                value={senhaAtual}
+                onChange={(e) => setSenhaAtual(e.target.value)}
+              />
             </div>
             <div>
               <label htmlFor="nova-senha" className={classeRotulo}>
                 Nova senha
               </label>
-              <input
+              <CampoSenha
                 id="nova-senha"
-                type="password"
+                nomeDoCampo="nova senha"
                 autoComplete="new-password"
                 aria-describedby="dica-nova-senha"
                 className={classeCampo}
@@ -106,7 +114,14 @@ export function Conta() {
               <label htmlFor="confirmacao-senha" className={classeRotulo}>
                 Confirme a nova senha
               </label>
-              <input id="confirmacao-senha" type="password" autoComplete="new-password" className={classeCampo} value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
+              <CampoSenha
+                id="confirmacao-senha"
+                nomeDoCampo="confirmação da senha"
+                autoComplete="new-password"
+                className={classeCampo}
+                value={confirmacao}
+                onChange={(e) => setConfirmacao(e.target.value)}
+              />
             </div>
             <Aviso tipo="erro">{erro}</Aviso>
             <Aviso tipo="sucesso">{sucesso}</Aviso>

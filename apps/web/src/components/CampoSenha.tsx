@@ -6,10 +6,16 @@ import { useState, type InputHTMLAttributes } from 'react';
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /** Classes do <input>; o componente acrescenta o espaço à direita para o botão. */
   className?: string;
+  /**
+   * Completa o nome acessível do botão ("Mostrar <nomeDoCampo>"). Use quando houver mais de um
+   * campo de senha na tela, para o leitor de tela distinguir os botões (issue #20).
+   */
+  nomeDoCampo?: string;
 };
 
-export function CampoSenha({ className = '', ...props }: Props) {
+export function CampoSenha({ className = '', nomeDoCampo = 'senha', ...props }: Props) {
   const [visivel, setVisivel] = useState(false);
+  const acao = `${visivel ? 'Ocultar' : 'Mostrar'} ${nomeDoCampo}`;
 
   return (
     <div className="relative">
@@ -17,9 +23,9 @@ export function CampoSenha({ className = '', ...props }: Props) {
       <button
         type="button"
         onClick={() => setVisivel((v) => !v)}
-        aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}
+        aria-label={acao}
         aria-controls={props.id}
-        title={visivel ? 'Ocultar senha' : 'Mostrar senha'}
+        title={acao}
         className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-stone-600 hover:text-marca-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-marca-600"
       >
         <svg
