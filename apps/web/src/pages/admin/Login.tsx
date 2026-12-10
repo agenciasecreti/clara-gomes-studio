@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Aviso } from '../../components/Aviso';
+import { CampoSenha } from '../../components/CampoSenha';
 import { useAuth } from '../../contexts/AuthContext';
 import { mensagemDoErro, statusDoErro } from '../../services/erros';
 
@@ -55,7 +56,7 @@ export function Login() {
             <label htmlFor="senha" className="block text-sm font-semibold text-stone-700">
               Senha
             </label>
-            <input id="senha" type="password" autoComplete="current-password" className={campo} value={senha} onChange={(e) => setSenha(e.target.value)} />
+            <CampoSenha id="senha" autoComplete="current-password" className={campo} value={senha} onChange={(e) => setSenha(e.target.value)} />
           </div>
           <Aviso tipo="erro">{erro}</Aviso>
           <button
