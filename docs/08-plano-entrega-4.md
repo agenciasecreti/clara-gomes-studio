@@ -9,7 +9,7 @@
 | 1 | Apresentação em sala de aula (**slides**) | Arquivo de slides (fora ou dentro do repositório) | [ ] |
 | 2 | Aplicação implantada | URL pública com acesso para avaliação: https://web-production-a0239988.up.railway.app (publicada em 10/12/2026; falta o smoke test) | [ ] |
 | 3 | **`README.md`** com instalação, configuração, execução e manutenção | Raiz do repositório (GitHub) | [ ] |
-| 4 | **`Manual_do_Usuário.pdf`** | Raiz do repositório (fonte em `docs/manual/`) | [ ] |
+| 4 | **`Manual_do_Usuário.pdf`** | Raiz do repositório (fonte em `docs/manual/manual-do-usuario.md`) | [x] gerado em 10/12/2026 (revisão da equipe pendente) |
 | 5 | **`Relatório_de_Utilização_de_IA.pdf`** | Raiz do repositório (fonte em `docs/ia/`) | [ ] |
 
 ### Artefatos obrigatórios × evidência
@@ -18,7 +18,7 @@
 |---|---|---|
 | Aplicação Implantada | URL funcionando + credenciais de demonstração + smoke test registrado | [ ] |
 | Documentação Técnica | `README.md` (raiz) | [ ] |
-| Manual do Usuário | `Manual_do_Usuário.pdf` | [ ] |
+| Manual do Usuário | `Manual_do_Usuário.pdf` | [x] (revisão da equipe pendente) |
 | Relatório de Utilização de IA | `Relatório_de_Utilização_de_IA.pdf` | [ ] |
 | Apresentação Final | Slides + demonstração ao vivo (problema, requisitos, arquitetura, funcionalidades, testes e resultados) | [ ] |
 

@@ -55,7 +55,7 @@ Nomes de arquivo como pedidos nos enunciados (o da Entrega 4 é escrito `Readme.
 | Registro de Utilização da IA | 3 | PDF | `Registro_de_Utilização_da_IA.pdf` (fonte em `docs/ia/`) | ✅ (revisão da equipe pendente) |
 | Aplicação implantada | 4 | URL pública | https://web-production-a0239988.up.railway.app ([README](../README.md#implantação-railway)) | 🔄 Publicada; falta o smoke test e a troca das senhas de demonstração |
 | Documentação técnica | 4 | Markdown | `README.md` (raiz) | ⏳ |
-| Manual do Usuário | 4 | PDF | `Manual_do_Usuário.pdf` (fonte em `docs/manual/`) | ⏳ |
+| Manual do Usuário | 4 | PDF | [`Manual_do_Usuário.pdf`](../Manual_do_Usuário.pdf) (fonte: [`docs/manual/manual-do-usuario.md`](manual/manual-do-usuario.md)) | ✅ (revisão da equipe pendente) |
 | Relatório de Utilização de IA | 4 | PDF | `Relatório_de_Utilização_de_IA.pdf` (fonte: [`docs/ia/relatorio-uso-ia.md`](ia/relatorio-uso-ia.md)) | ⏳ rascunho da IA; seções da equipe pendentes |
 | Apresentação final | 4 | Slides | — | ⏳ |
 
