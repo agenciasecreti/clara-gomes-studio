@@ -53,6 +53,27 @@ describe('Tela 3 — Gestão - Agenda (US02)', () => {
     expect(api.obterAgenda).toHaveBeenCalledTimes(2); // recarregou depois de salvar
   });
 
+  // Issue #2: com duas classes de fundo no mesmo botão, vence a que vem depois no CSS do Tailwind
+  // (não a que vem depois no atributo class). O "Sim, confirmar" ficava bg-white com texto branco.
+  it('botões de ação e de confirmação têm uma única cor de fundo (texto sempre legível)', async () => {
+    const user = userEvent.setup();
+    logarComo(usuarioAdmin);
+    renderizarApp('/admin/agenda');
+    await screen.findByText('09:00 - Maria Silva');
+
+    const fundos = (el: HTMLElement) => [...el.classList].filter((c) => /^bg-/.test(c));
+
+    for (const rotulo of ['Concluir/Pago', 'Faltou', 'Cancelar']) {
+      expect(fundos(screen.getByRole('button', { name: rotulo }))).toEqual(['bg-white']);
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Faltou' }));
+    const confirmar = screen.getByRole('button', { name: 'Sim, confirmar' });
+    expect(fundos(confirmar)).toEqual(['bg-marca-600']);
+    expect(confirmar).toHaveClass('text-white');
+    expect(fundos(screen.getByRole('button', { name: 'Voltar' }))).toEqual(['bg-white']);
+  });
+
   it('ADMIN filtra a agenda por profissional', async () => {
     const user = userEvent.setup();
     logarComo(usuarioAdmin);
