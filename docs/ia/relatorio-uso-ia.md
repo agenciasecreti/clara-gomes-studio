@@ -16,7 +16,7 @@
 
 **Objetivo:** analisar como a IA foi usada no projeto, o que ela acelerou, onde errou e onde a equipe precisou intervir.
 
-**Metodologia:** a revisão humana é obrigatória, conforme o [Plano de Utilização de IA](<../entregas/Entrega 1/Plano_de_Utilização_de_IA.pdf>) da Entrega 1. O plano previa o Google Gemini para análise, elicitação e refinamento dos documentos e o Claude Code para a codificação nas fases seguintes, sempre neste fluxo:
+**Metodologia:** a revisão humana é obrigatória, conforme o [Plano de Utilização de IA](https://github.com/agenciasecreti/clara-gomes-studio/blob/main/docs/entregas/Entrega%201/Plano_de_Utiliza%C3%A7%C3%A3o_de_IA.pdf) da Entrega 1. O plano previa o Google Gemini para análise, elicitação e refinamento dos documentos e o Claude Code para a codificação nas fases seguintes, sempre neste fluxo:
 1. **Entrada de dados reais:** os prompts levam o que foi coletado na entrevista com Clara Gomes em 06/11/2026, para a IA não inventar requisitos genéricos.
 2. **Geração base:** a IA propõe estruturas, como a divisão 60/40 e a integração com o WhatsApp.
 3. **Validação da equipe:** revisão crítica de todo artefato e de todo código gerado, quanto a consistência, segurança, viabilidade técnica e escopo da disciplina.
