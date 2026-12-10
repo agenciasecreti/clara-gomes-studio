@@ -56,7 +56,7 @@ Nomes de arquivo como pedidos nos enunciados (o da Entrega 4 é escrito `Readme.
 | Aplicação implantada | 4 | URL pública | https://web-production-a0239988.up.railway.app ([README](../README.md#implantação-railway)) | 🔄 Publicada; falta o smoke test e a troca das senhas de demonstração |
 | Documentação técnica | 4 | Markdown | `README.md` (raiz) | ⏳ |
 | Manual do Usuário | 4 | PDF | `Manual_do_Usuário.pdf` (fonte em `docs/manual/`) | ⏳ |
-| Relatório de Utilização de IA | 4 | PDF | `Relatório_de_Utilização_de_IA.pdf` (fonte em `docs/ia/`) | ⏳ |
+| Relatório de Utilização de IA | 4 | PDF | `Relatório_de_Utilização_de_IA.pdf` (fonte: [`docs/ia/relatorio-uso-ia.md`](ia/relatorio-uso-ia.md)) | ⏳ rascunho da IA; seções da equipe pendentes |
 | Apresentação final | 4 | Slides | — | ⏳ |
 
 > **Registro** de IA (E3) ≠ **Relatório** de IA (E4): o primeiro é o log de evidências (prompts, respostas, intervenções, decisões); o segundo é a análise crítica de todo o ciclo, construída a partir do primeiro.
