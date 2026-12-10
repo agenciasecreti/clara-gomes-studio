@@ -154,6 +154,23 @@ describe('US04 / RN02 — financeiro', () => {
     expect(daAna.body.repasses[0].valor).toBe('66.00');
   });
 
+  it('CT-37: balanço detalha os atendimentos de cada profissional (cliente, serviço, valor e comissão — issue #26)', async () => {
+    const primeiro = await agendar(c.servicos.peEMao.id, '10:00', c.profissionais.ana.id);
+    const segundo = await agendar(c.servicos.esmaltacao.id, '08:30', c.profissionais.ana.id);
+    await agendar(c.servicos.peEMao.id, '14:00', c.profissionais.ana.id); // pendente: fora do detalhe
+    for (const id of [primeiro, segundo]) expect((await mudarStatus(id, 'CONCLUIDO')).status).toBe(200);
+
+    const r = await request(app).get('/api/financeiro/balanco').query({ data: segunda }).set('Authorization', `Bearer ${admin}`);
+    const daAna = r.body.repasses[0];
+    expect(daAna).toMatchObject({ atendimentos: 2, valor: '36.00' });
+    expect(daAna.itens).toEqual([
+      { id: segundo, hora: '08:30', cliente: { nome: expect.stringMatching(/^Cliente Teste/) }, servico: { nome: 'Esmaltação' }, valor: '35.00', comissao: '14.00' },
+      { id: primeiro, hora: '10:00', cliente: { nome: expect.stringMatching(/^Cliente Teste/) }, servico: { nome: 'Pé e Mão' }, valor: '55.00', comissao: '22.00' },
+    ]);
+    // LGPD: o balanço não expõe o WhatsApp do cliente.
+    expect(JSON.stringify(r.body)).not.toMatch(/whatsapp|90000/i);
+  });
+
   it('transição de status inválida é recusada (422)', async () => {
     const id = await agendar(c.servicos.peEMao.id, '09:00', c.profissionais.ana.id);
     await mudarStatus(id, 'CONCLUIDO');

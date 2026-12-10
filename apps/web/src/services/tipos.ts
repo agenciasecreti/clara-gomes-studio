@@ -119,10 +119,21 @@ export interface Agenda {
   ociosos: Ocioso[];
 }
 
+/** Atendimento concluído/pago que compõe o repasse do dia (issue #26). Só o nome do cliente — LGPD. */
+export interface ItemRepasse {
+  id: string;
+  hora: string;
+  cliente: { nome: string };
+  servico: { nome: string };
+  valor: string;
+  comissao: string;
+}
+
 export interface Repasse {
   profissional: { id: string; nome: string; funcao: string };
   atendimentos: number;
   valor: string;
+  itens: ItemRepasse[];
 }
 
 export interface Balanco {

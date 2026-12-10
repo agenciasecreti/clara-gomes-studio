@@ -5,7 +5,13 @@ export const financeiroRepository = {
   concluidosNoPeriodo(inicio: Date, fim: Date, profissionalId?: string) {
     return prisma.agendamento.findMany({
       where: { status: 'CONCLUIDO', inicio: { gte: inicio, lt: fim }, ...(profissionalId ? { profissionalId } : {}) },
-      include: { profissional: { select: { id: true, nome: true, funcao: true } } },
+      include: {
+        profissional: { select: { id: true, nome: true, funcao: true } },
+        // Issue #26: detalhe por atendimento. Só o NOME do cliente (sem WhatsApp — LGPD).
+        cliente: { select: { nome: true } },
+        servico: { select: { nome: true } },
+      },
+      orderBy: { inicio: 'asc' },
     });
   },
 

@@ -113,6 +113,8 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 | CT-34 | Retirada maior que o saldo | HTTP 409 "Saldo insuficiente…"; saldo não fica negativo. Na tela, valor acima do saldo, zero ou com 3 casas não chega à API | ✅ | `caixa.test.ts` › CT-34; `Caixa.test.tsx` |
 | CT-35 | Duas retiradas simultâneas de R$ 15 com saldo de R$ 22 | Uma aprovada (201) e outra recusada (409); saldo final R$ 7. Sem a trava `FOR UPDATE`, o teste reprova (verificado) | ✅ | `caixa.test.ts` › CT-35 |
 | CT-36 | Permissões do caixa | PROFISSIONAL vê só o próprio caixa e extrato (outro → 403) e não registra nem exclui retiradas (403); sem token → 401 | ✅ | `caixa.test.ts` › CT-36; `Caixa.test.tsx` |
+| CT-37 | Detalhe do Balanço do Dia (issue #26) | Cada repasse traz os atendimentos do dia em ordem de horário (hora, cliente, serviço, valor e comissão); pendentes ficam fora; nenhum WhatsApp na resposta. Na tela, tocar no nome do profissional abre e fecha a lista | ✅ | `administracao.test.ts` › CT-37; `DetalheBalanco.test.tsx` |
+| CT-38 | Do extrato do caixa ao detalhe do dia (issue #26) | O link "N atendimentos" abre a aba Balanço do dia na data do lançamento, só com aquele profissional e já detalhado; "Ver todos os profissionais" tira o filtro; o filtro sobrevive ao recarregar (URL) | ✅ | `DetalheBalanco.test.tsx` |
 | CT-31 | Troca da própria senha (issue #12) | Nova senha passa a valer e a antiga dá 401; senha atual errada dá 400 sem derrubar a sessão; nova senha curta ou igual à atual dá 400; sem token dá 401. Na tela **Conta**: confirmação diferente e senha curta não chegam à API, sucesso limpa o formulário, Sair volta ao login | ✅ | `administracao.test.ts` › Troca de senha; `Conta.test.tsx` |
 
 ### 5.3 Roteiro manual em 360 px (CT-09 e CT-17)

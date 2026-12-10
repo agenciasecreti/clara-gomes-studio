@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { dinheiro } from '../../http/formatar.js';
-import { dataValida, limitesDoDia, somarDias } from '../../lib/tempo.js';
+import { dataValida, horaLocal, limitesDoDia, somarDias } from '../../lib/tempo.js';
 import { agendamentosService } from '../agendamentos/agendamentos.service.js';
 import { financeiroRepository as repo } from './financeiro.repository.js';
 
@@ -25,15 +25,27 @@ export const financeiroService = {
     const { inicio, fim } = limitesDoDia(data);
     const concluidos = await repo.concluidosNoPeriodo(inicio, fim, somenteProprio ? usuario.profissionalId! : undefined);
 
-    const porProfissional = new Map<string, { profissional: { id: string; nome: string; funcao: string }; atendimentos: number; valor: Prisma.Decimal }>();
+    type Item = { id: string; hora: string; cliente: { nome: string }; servico: { nome: string }; valor: string; comissao: string };
+    const porProfissional = new Map<
+      string,
+      { profissional: { id: string; nome: string; funcao: string }; atendimentos: number; valor: Prisma.Decimal; itens: Item[] }
+    >();
     let totalRecebido = zero();
     let totalRepasses = zero();
     for (const a of concluidos) {
       totalRecebido = totalRecebido.plus(a.valorFinal);
       totalRepasses = totalRepasses.plus(a.comissaoProf);
-      const atual = porProfissional.get(a.profissionalId) ?? { profissional: a.profissional, atendimentos: 0, valor: zero() };
+      const atual = porProfissional.get(a.profissionalId) ?? { profissional: a.profissional, atendimentos: 0, valor: zero(), itens: [] };
       atual.atendimentos += 1;
       atual.valor = atual.valor.plus(a.comissaoProf);
+      atual.itens.push({
+        id: a.id,
+        hora: horaLocal(a.inicio),
+        cliente: { nome: a.cliente.nome },
+        servico: { nome: a.servico.nome },
+        valor: dinheiro(a.valorFinal),
+        comissao: dinheiro(a.comissaoProf),
+      });
       porProfissional.set(a.profissionalId, atual);
     }
 
@@ -45,7 +57,7 @@ export const financeiroService = {
       totalRepasses: dinheiro(totalRepasses),
       repasses: [...porProfissional.values()]
         .sort((a, b) => b.valor.comparedTo(a.valor) || a.profissional.nome.localeCompare(b.profissional.nome))
-        .map((r) => ({ profissional: r.profissional, atendimentos: r.atendimentos, valor: dinheiro(r.valor) })),
+        .map((r) => ({ profissional: r.profissional, atendimentos: r.atendimentos, valor: dinheiro(r.valor), itens: r.itens })),
     };
   },
 

@@ -1,25 +1,59 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Aviso } from '../../components/Aviso';
 import { CaixaProfissionais } from '../../components/CaixaProfissionais';
 import { Carregando } from '../../components/Carregando';
+import { Icone } from '../../components/Icone';
 import { ListaOciosos } from '../../components/ListaOciosos';
 import { SeletorData } from '../../components/SeletorData';
 import { useAuth } from '../../contexts/AuthContext';
 import * as api from '../../services/api';
 import { mensagemDoErro } from '../../services/erros';
-import type { Balanco, ResumoRelatorios } from '../../services/tipos';
+import type { Balanco, Repasse, ResumoRelatorios } from '../../services/tipos';
 import { useProfissionaisComCor } from '../../hooks/useProfissionaisComCor';
 import { formatarMoeda, formatarPercentual, hojeISO, paraNumero } from '../../utils/formatacao';
 
 type Aba = 'dia' | 'caixa';
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Tela 4 — Balanço do Dia (US04, RN02) + Relatórios (RF07, só ADMIN) + Caixa por profissional (issue #24). */
 export function Financeiro() {
   const { ehAdmin } = useAuth();
-  const [aba, setAba] = useState<Aba>('dia');
+  // Aba, data e profissional ficam na URL (issue #26): o extrato do caixa leva direto ao dia filtrado,
+  // e o filtro sobrevive ao recarregar a página e ao botão Voltar.
+  const [parametros, setParametros] = useSearchParams();
+  const aba: Aba = parametros.get('aba') === 'caixa' ? 'caixa' : 'dia';
+  const dataNaUrl = parametros.get('data');
+  const data = dataNaUrl && DATA_ISO.test(dataNaUrl) ? dataNaUrl : hojeISO();
+  const filtroProfissional = parametros.get('profissional');
+  const atualizarUrl = (mudancas: Record<string, string | null>) =>
+    setParametros(
+      (atuais) => {
+        const novos = new URLSearchParams(atuais);
+        for (const [chave, valor] of Object.entries(mudancas)) {
+          if (valor) novos.set(chave, valor);
+          else novos.delete(chave);
+        }
+        return novos;
+      },
+      { replace: true },
+    );
+  const setAba = (nova: Aba) => atualizarUrl({ aba: nova === 'caixa' ? 'caixa' : null });
+  const setData = (nova: string) => atualizarUrl({ data: nova === hojeISO() ? null : nova });
   const rotuloCaixa = ehAdmin ? 'Caixa dos profissionais' : 'Meu caixa';
-  const [data, setData] = useState(hojeISO());
+  // Cartões abertos no Balanço do dia; o profissional filtrado já chega aberto.
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set(filtroProfissional ? [filtroProfissional] : []));
+  useEffect(() => {
+    if (filtroProfissional) setAbertos(new Set([filtroProfissional]));
+  }, [filtroProfissional]);
+  const alternar = (id: string) =>
+    setAbertos((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(id)) novo.delete(id);
+      else novo.add(id);
+      return novo;
+    });
   const [balanco, setBalanco] = useState<Balanco | null>(null);
   const [resumo, setResumo] = useState<ResumoRelatorios | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -60,6 +94,8 @@ export function Financeiro() {
 
   // Mesma cor por profissional da agenda (DEF-04).
   const { corDe } = useProfissionaisComCor((balanco?.repasses ?? []).map((r) => r.profissional.id));
+
+  const repassesVisiveis = (balanco?.repasses ?? []).filter((r) => !filtroProfissional || r.profissional.id === filtroProfissional);
 
   // Percentual vem da API (parametrizado — US04); caixa = 100 − comissão.
   const comissao = paraNumero(balanco?.percentualComissao ?? 40);
@@ -102,26 +138,31 @@ export function Financeiro() {
                     <h2 id="titulo-repasses" className="mb-2 text-base font-bold text-marca-800">
                       Repasse / Comissões ({formatarPercentual(comissao)}%)
                     </h2>
-                    {balanco.repasses.length === 0 ? (
+                    {filtroProfissional && (
+                      <button
+                        type="button"
+                        onClick={() => atualizarUrl({ profissional: null })}
+                        className="mb-2 min-h-[44px] text-sm font-semibold text-marca-700 underline hover:text-marca-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600"
+                      >
+                        Ver todos os profissionais
+                      </button>
+                    )}
+                    {repassesVisiveis.length === 0 ? (
                       <p className="rounded-lg bg-white p-4 text-center text-sm text-stone-600 shadow-sm">
-                        Nenhum atendimento concluído neste dia.
+                        {filtroProfissional
+                          ? 'Nenhum atendimento concluído deste profissional neste dia.'
+                          : 'Nenhum atendimento concluído neste dia.'}
                       </p>
                     ) : (
                       <ul className="space-y-3">
-                        {balanco.repasses.map((r) => (
-                          <li
+                        {repassesVisiveis.map((r) => (
+                          <CartaoRepasse
                             key={r.profissional.id}
-                            className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${corDe(r.profissional.id)}`}
-                          >
-                            <p className="font-semibold text-stone-800">
-                              {r.profissional.nome}
-                              {r.profissional.funcao ? ` (${r.profissional.funcao})` : ''}
-                            </p>
-                            <p className="text-sm text-stone-600">
-                              {r.atendimentos} {r.atendimentos === 1 ? 'atendimento' : 'atendimentos'} •{' '}
-                              <span className="font-semibold text-green-700">{formatarMoeda(r.valor)}</span>
-                            </p>
-                          </li>
+                            repasse={r}
+                            cor={corDe(r.profissional.id)}
+                            aberto={abertos.has(r.profissional.id)}
+                            aoAlternar={() => alternar(r.profissional.id)}
+                          />
                         ))}
                       </ul>
                     )}
@@ -172,6 +213,67 @@ export function Financeiro() {
         )}
       </main>
     </>
+  );
+}
+
+/** Repasse de um profissional; tocar no nome mostra os atendimentos do dia (issue #26). */
+function CartaoRepasse({
+  repasse: r,
+  cor,
+  aberto,
+  aoAlternar,
+}: {
+  repasse: Repasse;
+  cor: string;
+  aberto: boolean;
+  aoAlternar: () => void;
+}) {
+  const idDetalhe = `atendimentos-${r.profissional.id}`;
+  return (
+    <li className={`rounded-lg border-l-4 bg-white p-3 shadow-sm ${cor}`}>
+      <button
+        type="button"
+        aria-expanded={aberto}
+        aria-controls={idDetalhe}
+        onClick={aoAlternar}
+        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-600"
+      >
+        <span>
+          <span className="block font-semibold text-stone-800">
+            {r.profissional.nome}
+            {r.profissional.funcao ? ` (${r.profissional.funcao})` : ''}
+          </span>
+          <span className="block text-sm text-stone-600">
+            {r.atendimentos} {r.atendimentos === 1 ? 'atendimento' : 'atendimentos'} •{' '}
+            <span className="font-semibold text-green-700">{formatarMoeda(r.valor)}</span>
+          </span>
+        </span>
+        <Icone
+          nome="seta"
+          className={`h-5 w-5 shrink-0 text-marca-700 transition-transform motion-reduce:transition-none ${aberto ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {aberto && (
+        <ul
+          id={idDetalhe}
+          aria-label={`Atendimentos de ${r.profissional.nome}`}
+          className="mt-2 divide-y divide-stone-100 border-t border-stone-200"
+        >
+          {(r.itens ?? []).map((i) => (
+            <li key={i.id} className="flex items-start justify-between gap-2 py-2 text-sm">
+              <span className="min-w-0">
+                <span className="font-semibold text-stone-800">{i.hora}</span> <span className="text-stone-800">{i.cliente.nome}</span>
+                <span className="block text-stone-600">
+                  {i.servico.nome} • {formatarMoeda(i.valor)}
+                </span>
+              </span>
+              <span className="whitespace-nowrap text-right font-semibold text-green-700">comissão {formatarMoeda(i.comissao)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
