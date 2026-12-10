@@ -7,7 +7,7 @@
 | # | Item exigido | Onde fica | Pronto? |
 |---|---|---|---|
 | 1 | Apresentação em sala de aula (**slides**) | Arquivo de slides (fora ou dentro do repositório) | [ ] |
-| 2 | Aplicação implantada | URL pública com acesso para avaliação | [ ] |
+| 2 | Aplicação implantada | URL pública com acesso para avaliação: https://web-production-a0239988.up.railway.app (publicada em 10/12/2026; falta o smoke test) | [ ] |
 | 3 | **`README.md`** com instalação, configuração, execução e manutenção | Raiz do repositório (GitHub) | [ ] |
 | 4 | **`Manual_do_Usuário.pdf`** | Raiz do repositório (fonte em `docs/manual/`) | [ ] |
 | 5 | **`Relatório_de_Utilização_de_IA.pdf`** | Raiz do repositório (fonte em `docs/ia/`) | [ ] |
