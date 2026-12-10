@@ -41,7 +41,6 @@
 | [L25](#l25--mysql2-dispensável-com-prisma) | `mysql2` dispensável com Prisma | Baixo | E3-início |
 | [L26](#l26--hospedagem-da-entrega-4) | Hospedagem da Entrega 4 | Alto | E4 (avaliar já na E3) |
 | [L27](#l27--geração-dos-pdfs-exigidos) | Geração dos PDFs exigidos | Médio | E3 |
-| [L28](#l28--caixa-individual-do-profissional) | Caixa individual do profissional (saldo e saques) | Médio | E4 |
 
 ---
 
@@ -236,23 +235,6 @@ clara-gomes-studio/
 
 - **Onde aparece:** `Registro_de_Utilização_da_IA.pdf` (E3), `Manual_do_Usuário.pdf` e `Relatório_de_Utilização_de_IA.pdf` (E4).
 - **Proposta:** manter a **fonte em Markdown** no repositório (`docs/ia/`, `docs/manual/`) e gerar os PDFs por script (ex.: `md-to-pdf` via `npm run docs:pdf`, ou `pandoc`), com os nomes de arquivo exatamente como pedidos nos enunciados. Facilita revisão por diff e atualização contínua.
-
-### L28 — Caixa individual do profissional
-
-- **Onde aparece:** pedido de Felipe em 10/12/2026, depois da E3. A US04 e a RN02 só pedem o **montante a repassar** no balanço do dia, e a tela Financeiro não mostra quanto cada profissional tem a receber no acumulado nem o que já foi pago.
-- **Decisão (issue #28):**
-  - **Saldo** = Σ `comissao_prof` de todos os agendamentos `CONCLUIDO` − Σ saques `PAGO`, calculado por agregação, como no L06, sem tabela de lançamentos. Como `CONCLUIDO` é um status final, cada crédito é imutável.
-  - **Disponível** = saldo − saques `SOLICITADO`. O crédito fica disponível assim que o atendimento é concluído, e o cálculo conta os atendimentos desde sempre.
-  - Nova tabela `saques` com `valor DECIMAL(10,2)`, status `SOLICITADO` → `PAGO` / `RECUSADO` / `CANCELADO`, forma Pix ou dinheiro, observação ou motivo, além de quem decidiu e quando.
-  - O profissional pede qualquer valor até o disponível. O saque pode ser parcial e não tem valor mínimo. O profissional pode cancelar o pedido enquanto ele está em análise.
-  - A ADMIN aprova em **uma etapa** ("pago", porque o dinheiro sai fora do sistema) ou recusa informando o motivo.
-  - **Por período:** "Repassar saldo" (ADMIN) grava um saque já `PAGO` com todo o disponível. Não há rotina automática.
-  - **Concorrência:** a solução segue o mesmo padrão do L11 (`SELECT ... FOR UPDATE` na linha do profissional e recálculo do disponível na transação). Uma decisão só se aplica a pedido ainda `SOLICITADO`; se o pedido já foi decidido, a resposta é 409.
-- **Alternativas descartadas:**
-  - Disponibilizar o crédito só no dia seguinte.
-  - Saque apenas do saldo total.
-  - Aprovação em duas etapas (aprovado e depois pago).
-  - Livro-razão com um lançamento por atendimento, que duplicaria `comissao_prof`.
 
 ---
 

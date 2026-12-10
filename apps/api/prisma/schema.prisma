@@ -27,20 +27,6 @@ enum Papel {
   PROFISSIONAL
 }
 
-/// L28 — ciclo de vida de um saque do caixa do profissional.
-enum StatusSaque {
-  SOLICITADO
-  PAGO
-  RECUSADO
-  CANCELADO
-}
-
-/// L28 — como o saque foi pago (fora do sistema).
-enum FormaPagamento {
-  PIX
-  DINHEIRO
-}
-
 enum TipoNotificacao {
   CONFIRMACAO
   LEMBRETE_24H
@@ -79,7 +65,6 @@ model Profissional {
   agendamentos Agendamento[]
   retiradas    Retirada[]
   usuario      Usuario?
-  saques       Saque[]
 
   @@map("profissionais")
 }

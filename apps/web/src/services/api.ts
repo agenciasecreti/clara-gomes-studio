@@ -22,7 +22,6 @@ import type {
   Servico,
   ServicoPublico,
   Usuario,
-  VisaoGeralCaixa,
 } from './tipos';
 
 export const http = axios.create({

@@ -155,9 +155,6 @@ async function main() {
   await agendar(0, beatriz.id, peEMao, '09:00', 'PENDENTE');
   await agendar(1, clara.id, corte, '10:00', 'PENDENTE');
 
-  // Caixa (L28): Ana acumulou 3 × 22,00 = 66,00 e pediu um saque parcial ainda pendente
-  await prisma.saque.create({ data: { profissionalId: ana.id, valor: '30.00', observacao: 'Pix na chave cadastrada' } });
-
   console.info(`Seed concluído. Dia de demonstração: ${dia}`);
   console.info('Login ADMIN: admin@exemplo.com / admin123 · PROFISSIONAL: ana@exemplo.com / prof123');
   void escova;

@@ -38,7 +38,6 @@ rotas.use('/auth', authRouter);
 rotas.use('/servicos', servicosRouter);
 rotas.use('/profissionais', profissionaisRouter);
 rotas.use('/bloqueios', bloqueiosRouter);
-rotas.use('/caixa', caixaRouter);
 rotas.use('/', agendaRouter);
 rotas.use('/', financeiroRouter);
 rotas.use('/', caixaRouter);
