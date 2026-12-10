@@ -108,6 +108,11 @@ Encontrados durante a implementação e mantidos como teste de regressão.
 | CT-28 | Arredondamento da comissão | As duas partes sempre somam o valor total; meio-para-cima | ✅ | `regras.test.ts` › RN02 |
 | CT-29 | Valor de serviço com 3 casas ou negativo | HTTP 400 | ✅ | `administracao.test.ts` |
 | CT-30 | Fuso horário (UTC−3) e virada de dia | 21:30 local continua no mesmo dia local | ✅ | `tempo.test.ts` |
+| CT-32 | Caixa do profissional acumula comissões de vários dias (issue #24) | Saldo = soma das comissões dos concluídos (R$ 22 + R$ 22 + R$ 14 = R$ 58); pendente fora; extrato agrupado por dia | ✅ | `caixa.test.ts` › CT-32 |
+| CT-33 | Retirada parcial do caixa | R$ 44 − R$ 30 = R$ 14 disponível; retirar o restante zera o caixa; extrato mostra a retirada com observação e quem registrou | ✅ | `caixa.test.ts` › CT-33; `Caixa.test.tsx` |
+| CT-34 | Retirada maior que o saldo | HTTP 409 "Saldo insuficiente…"; saldo não fica negativo. Na tela, valor acima do saldo, zero ou com 3 casas não chega à API | ✅ | `caixa.test.ts` › CT-34; `Caixa.test.tsx` |
+| CT-35 | Duas retiradas simultâneas de R$ 15 com saldo de R$ 22 | Uma aprovada (201) e outra recusada (409); saldo final R$ 7. Sem a trava `FOR UPDATE`, o teste reprova (verificado) | ✅ | `caixa.test.ts` › CT-35 |
+| CT-36 | Permissões do caixa | PROFISSIONAL vê só o próprio caixa e extrato (outro → 403) e não registra nem exclui retiradas (403); sem token → 401 | ✅ | `caixa.test.ts` › CT-36; `Caixa.test.tsx` |
 | CT-31 | Troca da própria senha (issue #12) | Nova senha passa a valer e a antiga dá 401; senha atual errada dá 400 sem derrubar a sessão; nova senha curta ou igual à atual dá 400; sem token dá 401. Na tela **Conta**: confirmação diferente e senha curta não chegam à API, sucesso limpa o formulário, Sair volta ao login | ✅ | `administracao.test.ts` › Troca de senha; `Conta.test.tsx` |
 
 ### 5.3 Roteiro manual em 360 px (CT-09 e CT-17)

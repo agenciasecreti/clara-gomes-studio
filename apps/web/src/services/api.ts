@@ -6,16 +6,19 @@ import type {
   AgendamentoCriado,
   Balanco,
   Bloqueio,
+  CaixaProfissional,
   DadosBloqueio,
   DadosProfissional,
   DadosServico,
   Disponibilidade,
+  ExtratoCaixa,
   NovoAgendamento,
   NovoStatus,
   Profissional,
   ProfissionalPublico,
   RespostaLogin,
   ResumoRelatorios,
+  RetiradaRegistrada,
   Servico,
   ServicoPublico,
   Usuario,
@@ -123,6 +126,30 @@ export async function obterBalanco(data: string): Promise<Balanco> {
 export async function obterResumoRelatorios(data: string): Promise<ResumoRelatorios> {
   const resposta = await http.get<ResumoRelatorios>('/relatorios/resumo', { params: { data } });
   return resposta.data;
+}
+
+// ---------- Caixa por profissional (issue #24) ----------
+
+export async function listarCaixas(): Promise<CaixaProfissional[]> {
+  const resposta = await http.get<CaixaProfissional[]>('/financeiro/caixas');
+  return resposta.data;
+}
+
+export async function obterExtratoCaixa(profissionalId: string): Promise<ExtratoCaixa> {
+  const resposta = await http.get<ExtratoCaixa>(`/financeiro/caixas/${encodeURIComponent(profissionalId)}/extrato`);
+  return resposta.data;
+}
+
+export async function registrarRetirada(
+  profissionalId: string,
+  dados: { valor: number; observacao: string | null },
+): Promise<RetiradaRegistrada> {
+  const resposta = await http.post<RetiradaRegistrada>(`/financeiro/caixas/${encodeURIComponent(profissionalId)}/retiradas`, dados);
+  return resposta.data;
+}
+
+export async function excluirRetirada(id: string): Promise<void> {
+  await http.delete(`/financeiro/retiradas/${encodeURIComponent(id)}`);
 }
 
 // ---------- Serviços (US05) ----------

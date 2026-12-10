@@ -63,7 +63,7 @@ O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) �
 
 | Lacuna | Proposta adotada |
 |---|---|
-| L06 | Balanço calculado por agregação. |
+| L06 | Balanço calculado por agregação. Caixa por profissional (issue #24): tabela `retiradas`, saldo = comissões − retiradas, nunca negativo. |
 | L09 | Tabela `notificacoes` como fila de reenvio. |
 | L11 | Lock por profissional (`SELECT ... FOR UPDATE`) mais verificação de intervalo. |
 | L13–L16 | Valor líquido = `valor_final`; RN04 só entre quem presta o serviço, desempate por `ordem`; grade de 30 min terminando até 19:00, fuso fixo UTC−3; campo Nome. |
