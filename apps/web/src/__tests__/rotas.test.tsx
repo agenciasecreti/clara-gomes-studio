@@ -37,6 +37,24 @@ describe('Rotas administrativas protegidas', () => {
     expect(within(menu).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
   });
 
+  // Issue #4: ícone acima do rótulo em cada item; ícone decorativo, nome acessível segue sendo o texto.
+  it('cada item do menu tem um ícone decorativo e mantém o rótulo visível', async () => {
+    logarComo(usuarioAdmin);
+    renderizarApp('/admin/agenda');
+    await screen.findByRole('heading', { name: 'Gestão - Agenda' });
+    const menu = screen.getByRole('navigation', { name: 'Navegação do painel' });
+    const itens = [
+      ...['Agenda', 'Financeiro', 'Serviços', 'Profissionais'].map((n) => within(menu).getByRole('link', { name: n })),
+      within(menu).getByRole('button', { name: 'Sair' }),
+    ];
+    for (const item of itens) {
+      const svg = item.querySelector('svg');
+      expect(svg).not.toBeNull();
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+    }
+  });
+
   it('PROFISSIONAL não acessa Serviços: volta para a agenda e não vê os itens de ADMIN', async () => {
     logarComo(usuarioProfissional);
     renderizarApp('/admin/servicos');
