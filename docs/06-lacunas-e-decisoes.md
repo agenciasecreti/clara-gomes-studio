@@ -41,6 +41,7 @@
 | [L25](#l25--mysql2-dispensável-com-prisma) | `mysql2` dispensável com Prisma | Baixo | E3-início |
 | [L26](#l26--hospedagem-da-entrega-4) | Hospedagem da Entrega 4 | Alto | E4 (avaliar já na E3) |
 | [L27](#l27--geração-dos-pdfs-exigidos) | Geração dos PDFs exigidos | Médio | E3 |
+| [L28](#l28--pedidos-de-saque-do-profissional) | Pedidos de saque do profissional | Médio | E4 |
 
 ---
 
@@ -236,6 +237,23 @@ clara-gomes-studio/
 - **Onde aparece:** `Registro_de_Utilização_da_IA.pdf` (E3), `Manual_do_Usuário.pdf` e `Relatório_de_Utilização_de_IA.pdf` (E4).
 - **Proposta:** manter a **fonte em Markdown** no repositório (`docs/ia/`, `docs/manual/`) e gerar os PDFs por script (ex.: `md-to-pdf` via `npm run docs:pdf`, ou `pandoc`), com os nomes de arquivo exatamente como pedidos nos enunciados. Facilita revisão por diff e atualização contínua.
 
+### L28 — Pedidos de saque do profissional
+
+- **Onde aparece:** Felipe pediu em 10/12/2026 que o profissional pudesse **pedir** o saque do valor acumulado. No caixa da issue #24, só a proprietária registra retiradas.
+- **Decisão (issue #28):**
+  - Nova tabela `pedidos_saque`, com status `PENDENTE` → `PAGO`, `RECUSADO` ou `CANCELADO`.
+  - **Disponível** = saldo do caixa − pedidos pendentes. O crédito fica disponível assim que o atendimento é concluído, e o cálculo conta os atendimentos desde sempre.
+  - O profissional pede qualquer valor até o disponível (parcial, sem valor mínimo) e pode cancelar enquanto o pedido está pendente.
+  - A ADMIN **paga** em uma etapa: o pagamento grava uma `Retirada` ligada ao pedido. Ou a ADMIN **recusa**, informando o motivo.
+  - A retirada de um pedido pago não pode ser excluída solta.
+  - A retirada direta da issue #24 continua limitada ao saldo. Se ela consumir o saldo de um pedido pendente, o pagamento do pedido responde 409.
+  - **Concorrência:** trava por profissional (`SELECT ... FOR UPDATE`, padrão da L11) ao pedir e ao pagar.
+- **Alternativas descartadas:**
+  - Crédito disponível só no dia seguinte.
+  - Saque apenas do saldo total.
+  - Aprovação em duas etapas.
+  - Uma tabela `saques` paralela às `retiradas`: foi a primeira versão do PR #33, descartada quando o PR #25 entrou na `main`.
+
 ---
 
 ## Proposta consolidada de modelo de dados revisado
@@ -348,6 +366,7 @@ Preencher conforme as decisões forem tomadas. Cada linha é evidência de **dec
 | 2026-12-03 | Identidade visual (desvio do protótipo da E2, [doc 05](05-prototipos-interface.md#identidade-visual-observada)) | Design system derivado da **logo oficial** do studio ([doc 10](10-design-system.md)): tokens `marca` (rosé), `grafite` e `creme` com contraste WCAG AA medido (`scripts/verificar-contraste.mjs`); neutros `stone`; títulos em Cormorant Garamond hospedada pelo app (`@fontsource`). Vale para todas as telas e substitui o "mesmo padrão visual das Telas 1–4" da linha L20 | Manter o azul-marinho do protótipo; usar o rosé da logo `#AA686A` direto no botão (4,29:1, reprova AA); paleta e fonte script genéricas sugeridas por ferramenta de UI; Google Fonts (envia IP do cliente a terceiros) | Felipe (aprovado) |
 | 2026-12-10 | L26 | **Tudo no Railway**, num projeto com três serviços: MySQL gerenciado (só rede interna), api (sempre ativa, para o job de lembretes) e web (SPA estática servida pelo Railpack/Caddy). Deploy automático da `main`, migrations no pré-deploy e seed só manual. WhatsApp com `ConsoleProvider` no ambiente publicado até haver credenciais da Meta. Detalhes no [README](../README.md#implantação-railway) | SPA na Vercel (dois painéis para gerenciar); API servindo a SPA (muda o código e a arquitetura da E2) | Felipe (aprovado) |
 | 2026-12-10 | L06 (ampliação) — issue #24 | **Caixa por profissional:** as comissões dos atendimentos concluídos acumulam dia a dia e a proprietária registra **retiradas** (pagamentos totais ou parciais). O saldo continua calculado por **agregação** (Σ `comissao_prof` − Σ retiradas). A tabela nova `retiradas` guarda só as saídas. **O saldo nunca pode ficar negativo:** retirada acima do saldo é recusada (409), com trava por profissional contra acessos simultâneos. Só o ADMIN registra e exclui; o profissional consulta o próprio caixa | Permitir adiantamento (saldo negativo) — descartado por Felipe; tabela de fechamento diário congelando os totais (redundante com a agregação); guardar o saldo numa coluna (risco de divergir dos lançamentos) | Felipe (pedido e regra do saldo); detalhes técnicos adotados pelo Claude Code, **a confirmar pela equipe** |
+| 2026-12-10 | L28 — issue #28 | **Pedidos de saque:** o profissional pede um valor até o disponível (saldo − pedidos pendentes), parcial e sem mínimo, e pode cancelar enquanto o pedido está pendente. A ADMIN paga em uma etapa, o que gera uma retirada, ou recusa com motivo. Trava por profissional ao pedir e ao pagar | Crédito disponível só no dia seguinte; saque só do total; aprovação em duas etapas; tabela `saques` paralela às `retiradas` | Felipe (aprovado) |
 
 ---
 

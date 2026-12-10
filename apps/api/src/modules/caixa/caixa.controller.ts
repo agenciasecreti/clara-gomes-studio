@@ -43,3 +43,49 @@ caixaRouter.delete(
     res.status(204).end();
   }),
 );
+
+// ---------- Pedidos de saque (L28) ----------
+
+/** ADMIN: pendentes de todos. PROFISSIONAL: resumo e histórico dos próprios pedidos. */
+caixaRouter.get(
+  '/financeiro/pedidos-saque',
+  autenticar,
+  rota(async (req, res) => {
+    res.json(await caixaService.pedidos(req.usuario!));
+  }),
+);
+
+/** O profissional pede saque do próprio caixa. */
+caixaRouter.post(
+  '/financeiro/pedidos-saque',
+  autenticar,
+  rota(async (req, res) => {
+    res.status(201).json(await caixaService.solicitarSaque(req.body, req.usuario!));
+  }),
+);
+
+caixaRouter.post(
+  '/financeiro/pedidos-saque/:id/cancelar',
+  autenticar,
+  rota(async (req, res) => {
+    res.json(await caixaService.cancelarPedido(req.params.id, req.usuario!));
+  }),
+);
+
+caixaRouter.post(
+  '/financeiro/pedidos-saque/:id/pagar',
+  autenticar,
+  exigirPapel('ADMIN'),
+  rota(async (req, res) => {
+    res.json(await caixaService.pagarPedido(req.params.id, req.body, req.usuario!));
+  }),
+);
+
+caixaRouter.post(
+  '/financeiro/pedidos-saque/:id/recusar',
+  autenticar,
+  exigirPapel('ADMIN'),
+  rota(async (req, res) => {
+    res.json(await caixaService.recusarPedido(req.params.id, req.body, req.usuario!));
+  }),
+);

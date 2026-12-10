@@ -14,6 +14,8 @@ import type {
   ExtratoCaixa,
   NovoAgendamento,
   NovoStatus,
+  PedidoSaque,
+  PedidosSaque,
   Profissional,
   ProfissionalPublico,
   RespostaLogin,
@@ -150,6 +152,33 @@ export async function registrarRetirada(
 
 export async function excluirRetirada(id: string): Promise<void> {
   await http.delete(`/financeiro/retiradas/${encodeURIComponent(id)}`);
+}
+
+// ---------- Pedidos de saque (L28) ----------
+
+export async function listarPedidosSaque(): Promise<PedidosSaque> {
+  const resposta = await http.get<PedidosSaque>('/financeiro/pedidos-saque');
+  return resposta.data;
+}
+
+export async function solicitarSaque(dados: { valor: number; observacao: string | null }): Promise<PedidoSaque> {
+  const resposta = await http.post<PedidoSaque>('/financeiro/pedidos-saque', dados);
+  return resposta.data;
+}
+
+export async function cancelarPedidoSaque(id: string): Promise<PedidoSaque> {
+  const resposta = await http.post<PedidoSaque>(`/financeiro/pedidos-saque/${encodeURIComponent(id)}/cancelar`);
+  return resposta.data;
+}
+
+export async function pagarPedidoSaque(id: string, observacao: string | null): Promise<PedidoSaque> {
+  const resposta = await http.post<PedidoSaque>(`/financeiro/pedidos-saque/${encodeURIComponent(id)}/pagar`, { observacao });
+  return resposta.data;
+}
+
+export async function recusarPedidoSaque(id: string, motivo: string): Promise<PedidoSaque> {
+  const resposta = await http.post<PedidoSaque>(`/financeiro/pedidos-saque/${encodeURIComponent(id)}/recusar`, { motivo });
+  return resposta.data;
 }
 
 // ---------- Serviços (US05) ----------

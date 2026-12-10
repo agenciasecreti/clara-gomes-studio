@@ -106,6 +106,7 @@ function CartaoCaixa({ caixa, ehAdmin, versao, aoMudar }: PropsCartao) {
       <p className={`text-2xl font-bold ${saldo > 0 ? 'text-green-700' : 'text-stone-600'}`}>{formatarMoeda(caixa.saldo)}</p>
       <p className="mt-1 text-xs text-stone-600">
         Comissões: {formatarMoeda(caixa.totalComissoes)} • Já pago: {formatarMoeda(caixa.totalRetiradas)}
+        {paraNumero(caixa.emAnalise) > 0 && <> • Em análise: {formatarMoeda(caixa.emAnalise)}</>}
       </p>
 
       <div className="mt-3 flex gap-2">

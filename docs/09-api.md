@@ -66,7 +66,12 @@ Header `Authorization: Bearer <token>` · `{ "senhaAtual": "...", "novaSenha": "
 | `GET /financeiro/caixas` | ADMIN (todos) · PROFISSIONAL (só o próprio) | Saldo do caixa de cada profissional (issue #24) |
 | `GET /financeiro/caixas/:profissionalId/extrato` | ADMIN · PROFISSIONAL (só o próprio; outro → 403) | Comissões por dia e retiradas |
 | `POST /financeiro/caixas/:profissionalId/retiradas` | ADMIN | Registra retirada (pagamento ao profissional); `{ "valor": 50, "observacao": "Pix" }` |
-| `DELETE /financeiro/retiradas/:id` | ADMIN | Exclui retirada lançada por engano (o valor volta ao saldo) |
+| `DELETE /financeiro/retiradas/:id` | ADMIN | Exclui retirada lançada por engano (o valor volta ao saldo); retirada de pedido pago → 409 |
+| `GET /financeiro/pedidos-saque` | ADMIN (pendentes de todos) · PROFISSIONAL (resumo e histórico próprios) | Pedidos de saque (L28) |
+| `POST /financeiro/pedidos-saque` | profissional (do próprio caixa) | Pede saque; `{ "valor": 30, "observacao": "Pix" }` |
+| `POST /financeiro/pedidos-saque/:id/cancelar` | o próprio profissional | Cancela pedido pendente |
+| `POST /financeiro/pedidos-saque/:id/pagar` | ADMIN | Paga; gera retirada; `{ "observacao"?: "Pix" }` |
+| `POST /financeiro/pedidos-saque/:id/recusar` | ADMIN | Recusa; `{ "motivo": "..." }` |
 | `GET/POST /servicos`, `PUT/DELETE /servicos/:id` | ADMIN | Catálogo (US05); `DELETE` inativa |
 | `GET /profissionais` | ADMIN e PROFISSIONAL (leitura) | Lista com serviços que prestam e horários (RF03, PB-03) |
 | `POST /profissionais`, `PUT/DELETE /profissionais/:id` | ADMIN | Cadastro; `DELETE` inativa |
@@ -138,6 +143,24 @@ Na tela, os filtros ficam na URL: `/admin/financeiro?data=YYYY-MM-DD&profissiona
 - **404:** profissional inexistente.
 
 A gravação trava a linha do profissional (`SELECT ... FOR UPDATE`, mesmo padrão da L11) e recalcula o saldo antes de gravar. Assim, duas retiradas simultâneas não ultrapassam o saldo (CT-35).
+
+### Pedidos de saque (L28, issue #28)
+
+**Disponível = saldo − Σ pedidos `PENDENTE`.** `GET /financeiro/caixas` passa a trazer também `emAnalise` (soma dos pedidos pendentes de cada profissional).
+
+`GET /financeiro/pedidos-saque` — resposta. Para a ADMIN, `resumo` é `null` e a lista traz só os pendentes, dos mais antigos aos mais novos. Para o profissional, a lista traz os 20 pedidos mais recentes dele:
+```json
+{ "resumo": { "saldo": "66.00", "emAnalise": "30.00", "disponivel": "36.00" },
+  "pedidos": [{ "id": "uuid", "profissional": { "id": "uuid", "nome": "Ana", "funcao": "Manicure" },
+    "valor": "30.00", "status": "PENDENTE", "observacao": "Pix", "motivoRecusa": null,
+    "solicitadoEm": "2026-12-10T13:00:00.000Z", "decididoEm": null, "decididoPor": null }] }
+```
+
+Regras e respostas:
+- **Pedir:** o valor segue as mesmas regras da retirada. Acima do disponível → **409**. Usuário sem vínculo com profissional → **403**.
+- **Pagar:** grava uma retirada com a observação informada, ou a do pedido, e liga essa retirada ao pedido. Se uma retirada direta já consumiu o saldo → **409**.
+- **Recusar:** o motivo é obrigatório (**400** sem ele).
+- **Pedido já decidido:** pagar, recusar ou cancelar de novo → **409**.
 
 ### Serviços — corpo de `POST`/`PUT`
 ```json
