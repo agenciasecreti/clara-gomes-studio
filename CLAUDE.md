@@ -56,6 +56,7 @@ O [Registro de decisões](docs/06-lacunas-e-decisoes.md#registro-de-decisões) �
 | L18 | TypeScript no front e na API. |
 | L01–L05, L07, L08, L10 | Modelo revisado: usuários ADMIN/PROFISSIONAL com JWT, vínculo profissional–serviço, horários, bloqueios e feriados, novos status, `inicio`/`fim` congelados, categoria do serviço. |
 | L12 | Interface `ProvedorMensagens`: `ConsoleProvider` em desenvolvimento e testes; adaptador da WhatsApp Cloud API (Meta) pronto. |
+| L26 (2026-12-10) | Tudo no Railway: MySQL, api (sempre ativa) e web (SPA estática). Migrations no pré-deploy e seed só manual. Configuração no [README](README.md#implantação-railway). |
 | Identidade visual | Design system derivado da logo ([`docs/10`](docs/10-design-system.md)), no lugar da identidade do protótipo da Entrega 2. |
 
 **Adotadas por padrão na Entrega 3, ainda a confirmar pela equipe** (não reverter sem decisão; não ampliar sem registrar):
