@@ -38,7 +38,7 @@
 | E4 | **Playwright** e **MySQL local** no contêiner | Conferência visual em 360 px e suíte de integração da API |
 | E4 | **Playwright** com o seed fictício | 15 capturas em 360 px para o Manual do Usuário ([9.11](#911-10122026-manual-do-usuário-e-readme-issues-16-e-17)) |
 | E4 | **Navegador embutido do app Claude** no computador de Felipe | Smoke test na URL pública, que o contêiner não alcança ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)) |
-| E4 | **Claude (tipo Slides dos Artifacts)** | Primeira versão dos slides da apresentação final, revisada pela equipe **[a completar pela equipe: ajustes feitos nos slides]** |
+| E4 | **Claude (tipo Slides dos Artifacts) e pptxgenjs** | Slides da apresentação final, gerados pela IA a partir do roteiro do docs/08 §6 e exportados em PowerPoint. Felipe apontou um erro no título do slide de regras ("quatro regras" numa tabela com cinco) e a IA corrigiu |
 
 ## 3. Principais contribuições
 
@@ -84,7 +84,7 @@
 | Caixa por profissional | Felipe aprovou o desenho (saldo acumulado, retiradas, nunca negativo) antes da implementação | A IA não decidiu sozinha uma regra financeira nova |
 | Detalhe do balanço | Felipe pediu o detalhe e o link do extrato; a IA escolheu guardar os filtros na URL | Escolha de interface aberta para revisão |
 | Smoke test | A IA não gravou dados nem digitou senhas em produção | Os fluxos com gravação ficaram para a equipe ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)) |
-| Revisão e merge | Todos os PRs da E4 passam por revisão e merge da equipe | **[a completar pela equipe: o que foi alterado na revisão]** |
+| Revisão e merge | Todos os PRs da E4 passam por revisão e merge da equipe | Os PRs já mergeados (#23, #25, #27) entraram **sem alteração no código** gerado pela IA. A equipe decidiu o que fazer, aprovou os desenhos e conferiu os testes; a escrita do código ficou toda com a IA |
 
 Casos da E3: [Registro, seções 2 e 3](registro-uso-ia.md#2-exemplos-relevantes).
 
