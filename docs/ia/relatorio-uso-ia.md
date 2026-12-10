@@ -6,11 +6,11 @@
 - **Período coberto:** todo o ciclo do projeto (Entregas 1 a 4)
 - **Repositório:** https://github.com/agenciasecreti/clara-gomes-studio
 
-> **Natureza deste documento:** é um **rascunho gerado com apoio de IA (Claude Code), pendente de revisão da equipe** ([issue #14](https://github.com/agenciasecreti/clara-gomes-studio/issues/14)). Segue a estrutura sugerida no [docs/08 §5](../08-plano-entrega-4.md#5-relatório_de_utilização_de_iapdf--estrutura-sugerida). Os trechos marcados com **[a completar pela equipe]** dependem de informação que só a equipe tem, como as fases anteriores ao repositório e a opinião dos integrantes.
+> **Natureza deste documento:** foi escrito com apoio de IA (Claude Code) e completado com as informações e a avaliação da equipe, enviadas por Felipe em 10/12/2026 (issues [#14](https://github.com/agenciasecreti/clara-gomes-studio/issues/14), [#29](https://github.com/agenciasecreti/clara-gomes-studio/issues/29) e [#34](https://github.com/agenciasecreti/clara-gomes-studio/issues/34)). Segue a estrutura sugerida no [docs/08 §5](../08-plano-entrega-4.md#5-relatório_de_utilização_de_iapdf--estrutura-sugerida).
 >
 > A matéria-prima é o [Registro de Utilização da IA](registro-uso-ia.md) da Entrega 3, já entregue e mantido sem alterações, mais as entradas da [seção 9](#9-registro-complementar-após-a-entrega-3), que cobrem o trabalho posterior à E3. Os prompts entre aspas são reproduzidos literalmente.
 >
-> PDF: `npm run docs:pdf -- docs/ia/relatorio-uso-ia.md "Relatório_de_Utilização_de_IA.pdf"`. O PDF da raiz deve ser **gerado de novo** depois que a equipe completar os trechos marcados.
+> PDF: `npm run docs:pdf -- docs/ia/relatorio-uso-ia.md "Relatório_de_Utilização_de_IA.pdf"`.
 
 ## 1. Introdução
 
@@ -90,15 +90,21 @@ Casos da E3: [Registro, seções 2 e 3](registro-uso-ia.md#2-exemplos-relevantes
 
 ## 7. Análise crítica e lições aprendidas
 
-**[a completar pela equipe]**. Pontos sugeridos pela IA para discussão:
+**Avaliação da equipe:** é totalmente possível usar a IA para desenvolver o projeto de forma mais ágil, e a equipe não encontrou nenhuma limitação que justificasse deixar de usá-la. Os números confirmam: a estimativa sem IA era de no mínimo 45 dias, e o trabalho foi feito em menos de uma semana ([seção 3](#3-principais-contribuições)).
+
+**O que tornou isso possível, segundo o próprio registro do projeto:**
 - A IA acerta mais quando a regra está **escrita** (`CLAUDE.md`, issues com critérios de aceite) do que quando está só na conversa.
 - Testes escritos antes da correção funcionam como juiz independente do código gerado, como já mostrado na E3 com o DEF-01 e o DEF-02.
 - Travas de segurança no código (como `SEED_FORCAR`) protegem também contra a própria IA.
 - Em infraestrutura, a IA precisa **ler o log real**: a primeira hipótese costuma ser plausível e errada.
 
+**Ressalvas:** a ausência de limites vale para o desenvolvimento. As dificuldades que restaram não eram de IA: o levantamento de requisitos dependeu da entrevista com a cliente, e o envio real pelo WhatsApp depende da conta business que só a cliente pode contratar ([seção 4](#4-dificuldades)). Os erros da IA registrados na [seção 9.13](#913-erros-e-riscos-encontrados-após-a-e3) foram todos pegos por testes, logs ou conferência, o que mostra que a agilidade veio acompanhada de verificação, e não no lugar dela.
+
 ## 8. Conclusão
 
-**[a completar pela equipe]**
+A IA foi usada em todo o ciclo do projeto: Gemini na elicitação e nos documentos da E1, ChatGPT na modelagem e nos protótipos da E2 e Claude Code na implementação, nos testes, na implantação e na documentação das E3 e E4. Com ela, a equipe entregou e publicou o MVP do backlog (PB-01 a PB-06), com 38 casos de teste e todas as regras de negócio cobertas, em menos de uma semana de desenvolvimento.
+
+A conclusão da equipe é que a IA torna o desenvolvimento muito mais ágil, e não foi encontrada nenhuma limitação que impedisse seu uso neste projeto. O registro mostra que isso funcionou apoiado em três práticas: regras escritas que a IA lê a cada sessão, testes que julgam o código independentemente de quem o escreveu e decisões de negócio tomadas pela equipe. Foi assim que os erros da IA apareceram antes de chegar à cliente.
 
 ## 9. Registro complementar (após a Entrega 3)
 
