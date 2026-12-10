@@ -16,7 +16,10 @@
 
 **Objetivo:** analisar como a IA foi usada no projeto, o que ela acelerou, onde errou e onde a equipe precisou intervir.
 
-**Metodologia:** a revisão humana é obrigatória, conforme o Plano de IA da Entrega 1. **[a completar pela equipe: resumo do plano da E1]**
+**Metodologia:** a revisão humana é obrigatória, conforme o [Plano de Utilização de IA](<../entregas/Entrega 1/Plano_de_Utilização_de_IA.pdf>) da Entrega 1. O plano previa o Google Gemini para análise, elicitação e refinamento dos documentos e o Claude Code para a codificação nas fases seguintes, sempre neste fluxo:
+1. **Entrada de dados reais:** os prompts levam o que foi coletado na entrevista com Clara Gomes em 06/11/2026, para a IA não inventar requisitos genéricos.
+2. **Geração base:** a IA propõe estruturas, como a divisão 60/40 e a integração com o WhatsApp.
+3. **Validação da equipe:** revisão crítica de todo artefato e de todo código gerado, quanto a consistência, segurança, viabilidade técnica e escopo da disciplina.
 
 **Como as regras foram impostas à IA:**
 - O [`CLAUDE.md`](../../CLAUDE.md) é lido pelo agente no início de cada sessão. Ele define a stack, as regras de negócio, as convenções e a regra "se tocar uma lacuna não decidida, pergunte antes".
@@ -26,8 +29,8 @@
 
 | Fase | Ferramenta | Uso |
 |---|---|---|
-| E1 | Gemini | Elicitação e documentos **[a completar pela equipe]** |
-| E2 | **[a completar pela equipe]** | Modelagem e protótipos |
+| E1 | Google Gemini | Processar a transcrição da entrevista, organizar as dores do negócio, estruturar o Documento de Visão, formatar as Histórias de Usuário e priorizar o Product Backlog |
+| E2 | ChatGPT (usado por Maurickson) | Diagramas de modelagem, modelo de dados e protótipos de interface |
 | E3 | Claude Code (extensão do VS Code), subagente de interface, revisor, Playwright e GitHub Actions | Detalhado no [Registro da E3, seção 1](registro-uso-ia.md#1-ferramentas-utilizadas) |
 | E4 | **Claude Code em sessão na nuvem** (claude.ai/code, contêiner temporário) | Implantação, correções, novas funcionalidades e documentação |
 | E4 | **Conector do Railway** (MCP) | O agente criou e configurou o projeto, os serviços e as variáveis, e leu logs de build e de execução |
@@ -45,7 +48,7 @@
 - **Segurança proativa:** a IA apontou que as senhas de demonstração continuavam válidas na URL pública e propôs opções. Daí nasceu a tela de troca de senha ([9.6](#96-10122026-troca-da-própria-senha-issue-12)).
 - **Concorrência verificada por teste de mutação:** no caixa por profissional, a IA removeu de propósito a trava `FOR UPDATE` e mostrou que o teste de duas retiradas simultâneas reprovava; com a trava, passava ([9.9](#99-10122026-caixa-por-profissional-issue-24)).
 - **Documentação que revela defeitos:** ao escrever o Manual do Usuário conferindo cada frase no código, a IA encontrou cinco problemas reais, como feriados cadastrados só para 2026 ([9.11](#911-10122026-manual-do-usuário-e-readme-issues-16-e-17)).
-- **[a completar pela equipe: estimativa de tempo economizado, se houver]**
+- **Tempo:** na estimativa da equipe, fazer todo o trabalho sem IA levaria **no mínimo 45 dias**. Com IA, foi feito em **menos de uma semana**.
 
 ## 4. Dificuldades
 
@@ -60,7 +63,8 @@
   - a IA contornou com a API REST do GitHub e com os logs e o health check do Railway;
   - o teste de fumaça na URL pública só foi possível depois, pelo navegador embutido do app Claude no computador de Felipe, e mesmo assim só a parte que não grava dados ([9.12](#912-10122026-smoke-test-na-url-pública-issue-30)).
 - **Trabalho em paralelo:** com várias conversas do agente abertas ao mesmo tempo (manual, README, caixa), dois PRs passaram a editar o mesmo checklist do `docs/08`. A IA teve de empilhar um PR sobre o outro e evitar arquivos compartilhados nos seguintes.
-- **[a completar pela equipe: dificuldades das E1–E3 na visão dos integrantes]**
+- **Levantamento de requisitos (E1):** a maior dificuldade foi obter na entrevista as informações necessárias para os requisitos. A IA organiza e estrutura o que recebe, mas não substitui a conversa com a cliente. Lacunas da entrevista só apareceram depois, como as 27 lacunas do [docs/06](../06-lacunas-e-decisoes.md).
+- **WhatsApp em produção:** o adaptador da WhatsApp Cloud API está pronto e testado, mas o envio real ainda não foi ativado. Ele depende de uma conta business da Meta, que precisa ser contratada pela cliente. Até lá, a aplicação publicada usa o provedor simulado (*console*). A IA ajudou a isolar a dependência com a interface `ProvedorMensagens`, mas não resolve uma pendência comercial.
 
 ## 5. Limitações
 
