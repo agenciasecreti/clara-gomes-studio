@@ -6,6 +6,8 @@ import type { Usuario } from '../services/tipos';
 interface ValorAuth {
   usuario: Usuario | null;
   ehAdmin: boolean;
+  /** true depois de um "Sair" pedido pela pessoa (não por sessão expirada). Ver RotaProtegida. */
+  saidaIntencional: boolean;
   entrar: (email: string, senha: string) => Promise<Usuario>;
   sair: () => void;
 }
@@ -14,10 +16,14 @@ const AuthContext = createContext<ValorAuth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(() => lerSessao()?.usuario ?? null);
+  const [saidaIntencional, setSaidaIntencional] = useState(false);
 
   // A API respondeu 401 numa rota admin (token expirado/inválido): volta ao login.
   useEffect(() => {
-    const aoExpirar = () => setUsuario(null);
+    const aoExpirar = () => {
+      setSaidaIntencional(false);
+      setUsuario(null);
+    };
     window.addEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirar);
     return () => window.removeEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirar);
   }, []);
@@ -25,18 +31,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const entrar = useCallback(async (email: string, senha: string) => {
     const resposta = await api.login(email, senha);
     salvarSessao({ token: resposta.token, usuario: resposta.usuario });
+    setSaidaIntencional(false);
     setUsuario(resposta.usuario);
     return resposta.usuario;
   }, []);
 
   const sair = useCallback(() => {
     limparSessao();
+    setSaidaIntencional(true);
     setUsuario(null);
   }, []);
 
   const valor = useMemo<ValorAuth>(
-    () => ({ usuario, ehAdmin: usuario?.papel === 'ADMIN', entrar, sair }),
-    [usuario, entrar, sair],
+    () => ({ usuario, ehAdmin: usuario?.papel === 'ADMIN', saidaIntencional, entrar, sair }),
+    [usuario, saidaIntencional, entrar, sair],
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
